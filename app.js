@@ -278,6 +278,51 @@ for(const d of document.querySelectorAll('dialog')){
     if(e.target.hasAttribute('data-close'))d.close();
   });
 }
+let shareTimeout;
+const shareURL = 'https://peterkuo.github.io/focus-clock/';
+function setShareStatus(key, suffix = '') {
+  clearTimeout(shareTimeout);
+  const status = el('shareStatus');
+  if (!key) { delete status.dataset.text; status.textContent = ''; return; }
+  if (suffix) {
+    delete status.dataset.text;
+    status.textContent = t[key] + suffix;
+  } else {
+    status.dataset.text = key;
+    status.textContent = t[key];
+    shareTimeout = setTimeout(() => setShareStatus(''), 3800);
+  }
+}
+el('shareApp').onclick = async () => {
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: t.title, url: shareURL });
+      return;
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+    }
+  }
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(shareURL);
+      setShareStatus('shareCopied');
+      return;
+    }
+  } catch {}
+  try {
+    const box = document.createElement('textarea');
+    box.value = shareURL;
+    box.setAttribute('readonly', '');
+    box.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+    dialog.append(box);
+    box.select();
+    const ok = document.execCommand('copy');
+    box.remove();
+    if (ok) { setShareStatus('shareCopied'); return; }
+  } catch {}
+  setShareStatus('shareFailed', ' ' + shareURL);
+};
+dialog.addEventListener('close', () => setShareStatus(''));
 el('help').onclick=()=>dialog.showModal();
 el('rhythm').onclick=()=>{
   if(drag)return;

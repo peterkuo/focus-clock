@@ -110,6 +110,9 @@ dialog h3+p{margin-top:4px}
 #close,[data-close]{font-size:26px;background:#292a29;border-radius:50%}
 dialog a,dialog summary{color:var(--accent);cursor:pointer}
 #offline,#update,#choices button{display:block;width:100%;background:#282a28;padding:12px;text-align:center;text-decoration:none}
+#shareApp{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;background:var(--accent);color:#11150e;font-weight:650;padding:10px 14px;border-radius:14px;min-height:48px;overflow-wrap:anywhere}
+#shareApp svg{width:20px;height:20px;flex:none}
+#shareStatus:not(:empty){display:block;margin-top:8px;font-size:.9rem;color:var(--accent);text-align:center;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 #choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:20px 0}
 #choices [aria-pressed=true]{color:var(--accent);box-shadow:inset 0 0 0 2px}
 .confirm{margin-top:18px;width:100%;font-size:17px;min-height:48px}

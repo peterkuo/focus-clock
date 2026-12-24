@@ -122,6 +122,9 @@ dialog h3+p{margin-top:4px}
 #close,[data-close]{font-size:26px;background:#292a29;border-radius:50%}
 dialog a,dialog summary{color:var(--accent);cursor:pointer}
 #offline,#update,#choices button{display:block;width:100%;background:#282a28;padding:12px;text-align:center;text-decoration:none}
+#shareApp{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;background:var(--accent);color:#11150e;font-weight:650;padding:10px 14px;border-radius:14px;min-height:48px;overflow-wrap:anywhere}
+#shareApp svg{width:20px;height:20px;flex:none}
+#shareStatus:not(:empty){display:block;margin-top:8px;font-size:.9rem;color:var(--accent);text-align:center;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 #choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:20px 0}
 #choices [aria-pressed=true]{color:var(--accent);box-shadow:inset 0 0 0 2px}
 .confirm{margin-top:18px;width:100%;font-size:17px;min-height:48px}
@@ -207,6 +210,8 @@ footer a{display:flex;align-items:center;width:fit-content;max-width:100%;min-he
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <button id="shareApp" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0-12-4 4m4-4 4 4M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg><span data-text="shareApp">Share this app</span></button>
+    <span id="shareStatus" role="status"></span>
     <p class="instructions"><strong data-text="start"></strong><br><span data-text="guideText"></span></p>
     <p class="instructions"><strong data-text="minutes"></strong><br><span data-text="scaleGuide"></span></p>
     <p class="instructions"><strong data-text="remaining"></strong><br><span data-text="adjustGuide"></span></p>
@@ -268,7 +273,7 @@ SOFTWARE.</pre></details>
     <p class="instructions"><strong data-text="chime"></strong><br><span data-text="warning"></span></p>
   </dialog>
 <script>
-const RELEASE = 'v002';
+const RELEASE = 'v003';
 </script>
 <script>
 'use strict';
@@ -299,6 +304,9 @@ const messages = {
     "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
     "moreApps": "More apps by TaiOne ↗",
     "moreAppsLabel": "More apps by TaiOne (opens in a new tab)",
+    "shareApp": "Share this app",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Copy link:",
     "clear": "Clear",
     "checkUpdate": "Check for updates and install",
     "checking": "Checking…",
@@ -331,6 +339,9 @@ const messages = {
     "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
     "moreApps": "查看 TaiOne 的其他應用程式 ↗",
     "moreAppsLabel": "查看 TaiOne 的其他應用程式（另開分頁）",
+    "shareApp": "分享此應用程式",
+    "shareCopied": "已複製連結。",
+    "shareFailed": "請複製連結：",
     "clear": "清除",
     "checkUpdate": "檢查更新並安裝",
     "checking": "檢查中…",
@@ -363,6 +374,9 @@ const messages = {
     "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
     "moreApps": "查看 TaiOne 的其他应用 ↗",
     "moreAppsLabel": "查看 TaiOne 的其他应用（在新标签页中打开）",
+    "shareApp": "分享此应用",
+    "shareCopied": "已复制链接。",
+    "shareFailed": "请复制链接：",
     "clear": "清除",
     "checkUpdate": "检查更新并安装",
     "checking": "检查中…",
@@ -395,6 +409,9 @@ const messages = {
     "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
     "moreApps": "TaiOne の他のアプリを見る ↗",
     "moreAppsLabel": "TaiOne の他のアプリを見る（新しいタブで開く）",
+    "shareApp": "このアプリを共有",
+    "shareCopied": "リンクをコピーしました。",
+    "shareFailed": "リンクをコピー：",
     "clear": "クリア",
     "checkUpdate": "更新を確認してインストール",
     "checking": "確認中…",
@@ -427,6 +444,9 @@ const messages = {
     "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
     "moreApps": "TaiOne의 다른 앱 보기 ↗",
     "moreAppsLabel": "TaiOne의 다른 앱 보기 (새 탭에서 열기)",
+    "shareApp": "이 앱 공유",
+    "shareCopied": "링크가 복사되었습니다.",
+    "shareFailed": "링크 복사:",
     "clear": "초기화",
     "checkUpdate": "업데이트 확인 및 설치",
     "checking": "확인 중…",
@@ -459,6 +479,9 @@ const messages = {
     "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
     "moreApps": "Más apps de TaiOne ↗",
     "moreAppsLabel": "Más apps de TaiOne (se abre en una pestaña nueva)",
+    "shareApp": "Compartir esta app",
+    "shareCopied": "Enlace copiado.",
+    "shareFailed": "Copiar enlace:",
     "clear": "Borrar",
     "checkUpdate": "Buscar e instalar actualizaciones",
     "checking": "Buscando…",
@@ -491,6 +514,9 @@ const messages = {
     "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
     "moreApps": "Mais apps de TaiOne ↗",
     "moreAppsLabel": "Mais apps de TaiOne (abre em uma nova aba)",
+    "shareApp": "Compartilhar este app",
+    "shareCopied": "Link copiado.",
+    "shareFailed": "Copiar link:",
     "clear": "Limpar",
     "checkUpdate": "Verificar e instalar atualizações",
     "checking": "Verificando…",
@@ -523,6 +549,9 @@ const messages = {
     "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
     "moreApps": "Autres applis de TaiOne ↗",
     "moreAppsLabel": "Autres applis de TaiOne (ouvre un nouvel onglet)",
+    "shareApp": "Partager cette appli",
+    "shareCopied": "Lien copié.",
+    "shareFailed": "Copier le lien :",
     "clear": "Effacer",
     "checkUpdate": "Rechercher et installer les mises à jour",
     "checking": "Vérification…",
@@ -555,6 +584,9 @@ const messages = {
     "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
     "moreApps": "Weitere Apps von TaiOne ↗",
     "moreAppsLabel": "Weitere Apps von TaiOne (öffnet in neuem Tab)",
+    "shareApp": "Diese App teilen",
+    "shareCopied": "Link kopiert.",
+    "shareFailed": "Link kopieren:",
     "clear": "Löschen",
     "checkUpdate": "Updates suchen und installieren",
     "checking": "Suche läuft…",
@@ -587,6 +619,9 @@ const messages = {
     "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
     "moreApps": "Altre app di TaiOne ↗",
     "moreAppsLabel": "Altre app di TaiOne (si apre in una nuova scheda)",
+    "shareApp": "Condividi questa app",
+    "shareCopied": "Link copiato.",
+    "shareFailed": "Copia link:",
     "clear": "Azzera",
     "checkUpdate": "Cerca e installa aggiornamenti",
     "checking": "Verifica in corso…",
@@ -619,6 +654,9 @@ const messages = {
     "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
     "moreApps": "Другие приложения TaiOne ↗",
     "moreAppsLabel": "Другие приложения TaiOne (откроется в новой вкладке)",
+    "shareApp": "Поделиться приложением",
+    "shareCopied": "Ссылка скопирована.",
+    "shareFailed": "Скопируйте ссылку:",
     "clear": "Сброс",
     "checkUpdate": "Проверить и установить обновления",
     "checking": "Проверка…",
@@ -651,6 +689,9 @@ const messages = {
     "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
     "moreApps": "TaiOne'ın diğer uygulamaları ↗",
     "moreAppsLabel": "TaiOne'ın diğer uygulamaları (yeni sekmede açılır)",
+    "shareApp": "Bu uygulamayı paylaş",
+    "shareCopied": "Bağlantı kopyalandı.",
+    "shareFailed": "Bağlantıyı kopyala:",
     "clear": "Sıfırla",
     "checkUpdate": "Güncellemeleri denetle ve yükle",
     "checking": "Kontrol ediliyor…",
@@ -683,6 +724,9 @@ const messages = {
     "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
     "moreApps": "المزيد من تطبيقات TaiOne ↗",
     "moreAppsLabel": "المزيد من تطبيقات TaiOne (يُفتح في علامة تبويب جديدة)",
+    "shareApp": "مشاركة هذا التطبيق",
+    "shareCopied": "تم نسخ الرابط.",
+    "shareFailed": "انسخ الرابط:",
     "clear": "مسح",
     "checkUpdate": "التحقق من التحديثات وتثبيتها",
     "checking": "جارٍ التحقّق…",
@@ -715,6 +759,9 @@ const messages = {
     "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
     "moreApps": "TaiOne के अन्य ऐप देखें ↗",
     "moreAppsLabel": "TaiOne के अन्य ऐप देखें (नए टैब में खुलेगा)",
+    "shareApp": "इस ऐप को साझा करें",
+    "shareCopied": "लिंक कॉपी किया गया।",
+    "shareFailed": "लिंक कॉपी करें:",
     "clear": "रीसेट",
     "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
     "checking": "जाँच जारी है…",
@@ -747,6 +794,9 @@ const messages = {
     "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
     "moreApps": "TaiOne-এর অন্যান্য অ্যাপ দেখুন ↗",
     "moreAppsLabel": "TaiOne-এর অন্যান্য অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)",
+    "shareApp": "এই অ্যাপটি শেয়ার করুন",
+    "shareCopied": "লিঙ্ক কপি হয়েছে।",
+    "shareFailed": "লিঙ্ক কপি করুন:",
     "clear": "মুছুন",
     "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
     "checking": "যাচাই চলছে…",
@@ -779,6 +829,9 @@ const messages = {
     "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
     "moreApps": "Aplikasi lain dari TaiOne ↗",
     "moreAppsLabel": "Aplikasi lain dari TaiOne (buka di tab baru)",
+    "shareApp": "Bagikan aplikasi ini",
+    "shareCopied": "Tautan disalin.",
+    "shareFailed": "Salin tautan:",
     "clear": "Hapus",
     "checkUpdate": "Periksa dan instal pembaruan",
     "checking": "Memeriksa…",
@@ -811,6 +864,9 @@ const messages = {
     "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
     "moreApps": "Các ứng dụng khác của TaiOne ↗",
     "moreAppsLabel": "Các ứng dụng khác của TaiOne (mở trong tab mới)",
+    "shareApp": "Chia sẻ ứng dụng này",
+    "shareCopied": "Đã sao chép liên kết.",
+    "shareFailed": "Sao chép liên kết:",
     "clear": "Xóa",
     "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
     "checking": "Đang kiểm tra…",
@@ -843,6 +899,9 @@ const messages = {
     "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
     "moreApps": "ดูแอปอื่น ๆ ของ TaiOne ↗",
     "moreAppsLabel": "ดูแอปอื่น ๆ ของ TaiOne (เปิดในแท็บใหม่)",
+    "shareApp": "แชร์แอปนี้",
+    "shareCopied": "คัดลอกลิงก์แล้ว",
+    "shareFailed": "คัดลอกลิงก์:",
     "clear": "ล้าง",
     "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
     "checking": "กำลังตรวจสอบ…",
@@ -1767,6 +1826,51 @@ for(const d of document.querySelectorAll('dialog')){
     if(e.target.hasAttribute('data-close'))d.close();
   });
 }
+let shareTimeout;
+const shareURL = 'https://peterkuo.github.io/focus-clock/';
+function setShareStatus(key, suffix = '') {
+  clearTimeout(shareTimeout);
+  const status = el('shareStatus');
+  if (!key) { delete status.dataset.text; status.textContent = ''; return; }
+  if (suffix) {
+    delete status.dataset.text;
+    status.textContent = t[key] + suffix;
+  } else {
+    status.dataset.text = key;
+    status.textContent = t[key];
+    shareTimeout = setTimeout(() => setShareStatus(''), 3800);
+  }
+}
+el('shareApp').onclick = async () => {
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: t.title, url: shareURL });
+      return;
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+    }
+  }
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(shareURL);
+      setShareStatus('shareCopied');
+      return;
+    }
+  } catch {}
+  try {
+    const box = document.createElement('textarea');
+    box.value = shareURL;
+    box.setAttribute('readonly', '');
+    box.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+    dialog.append(box);
+    box.select();
+    const ok = document.execCommand('copy');
+    box.remove();
+    if (ok) { setShareStatus('shareCopied'); return; }
+  } catch {}
+  setShareStatus('shareFailed', ' ' + shareURL);
+};
+dialog.addEventListener('close', () => setShareStatus(''));
 el('help').onclick=()=>dialog.showModal();
 el('rhythm').onclick=()=>{
   if(drag)return;

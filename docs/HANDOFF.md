@@ -2,13 +2,10 @@
 
 ## 目前狀態（2026-12-25）
 
-- **已發布正式版**：`v001`（`origin/main` `3572961`，`peterkuo/focus-clock`，`main` 根目錄，https://peterkuo.github.io/focus-clock/ ）。已同步公開目錄 `webApps`（v075 `c3f80c9`）與 Local 清單；`history/index.json` 為首版空清單 `[]`。
-- **本版發布範圍（v002，已獲使用者授權 `git & gh`）**：
-  1. **R042 署名與公開清單連結**：頁首改為不可點擊、可選取的純文字 `v002 by TaiOne`（`dir="ltr"`，`by TaiOne` 淡灰 `#81847f` 對比純黑約 5.4:1，不寫入 `version.js`）；「？」說明底部補齊 18 語系 `#moreApps` 原生外開連結（`https://peterkuo.github.io/webApps/`，`target="_blank" rel="noopener noreferrer"`，含另開分頁 `aria-label`，觸控高 ≥ 44px），同步打包進 `offline.html`。
-  2. **R045／R078 單一連結白名單**：`tools/history.mjs` 與 `tools/verify.mjs` 採無 `/g` 精準白名單放行單一 R042 `#moreApps` 連結，仍嚴格拒絕重複連結、竄改網址與其他外部 `href`/`src`。
-  3. **專案知識庫**：新增 `docs/KNOWLEDGE.md`（三層位階，精簡記錄本專案決策與踩坑）。
-  4. **已送出共通規範提案**：`R078`（回條 `id: 2750`，`focus-clock-6a4cfea0-r042-template-18langs`）建議 `webapp-kit/template` 內建 R042 結構、18 語系標準 `moreApps`/`moreAppsLabel` 譯文與無 `/g` 單次白名單。
-- **未動項（留待討論）**：R053 分享按鈕（建議放「？」說明頁頂端，詳見下方待討論）；`docs/WEBAPP-RULES.md` 規則快照有新版（待後續需要時同步）。
+- **已發布與本版進度（`v003`）**：
+  - 前一正式版 `v002`（`9ecb0f6`，已封存 `v001` 至 `history/v001.html`；Pages API `built`，前次公開目錄同步因終端直連 `peterkuo.github.io:443` 逾時待補）。
+  - 本版 `v003` 新增 **R053 分享按鈕**：依純個人即時工具歸類，將 `#shareApp` 置於「？」說明頁頂端顯眼處（不增加主畫面按鈕），固定分享正式網址 `https://peterkuo.github.io/focus-clock/`，支援 Web Share API → Clipboard API → `execCommand('copy')` → 可選取網址降級，涵蓋 18 語系與 `offline.html`。
+  - 已送出共通規範提案 `R078`（回條 `id: 2750`，`focus-clock-6a4cfea0-r042-template-18langs`）。
 
 ## 規格與使用者已確認決策
 
@@ -37,20 +34,12 @@ node tools/preview.mjs
 
 - 確認 `git rev-parse --show-toplevel` 為 `focus-clock` 後執行。獲准存檔並發布後才在乾淨的 `main` 依共用流程發布（沿用已預覽版號不再加一），並核對 `origin/main`、Pages 部署、`version.js`、`offline.html`、公開目錄 `webApps` 與 Local 清單。
 
-## 驗證結果（2026-12-25，v002 本機）
+## 驗證結果（2026-12-25，v003 本機）
 
-- **自動化單元測試**：`node --test tools/verify.mjs` **29/29 通過**（含新增 R042 結構／18 語系文案與 R045 單一連結白名單拒擋測試）。
-- **靜態與無頭 Edge 煙霧測試**：JS 語法全過、`index.html` 56 個 `id` 無重複、33 個連結／資源無壞鏈或漏檔、`sitemap.xml` 19 筆。Edge CDP 驗證：
-  - `1280x800`、`390x844`、`320x568`、`844x390` 均無水平溢位，頁首無重疊溢位，主按鍵／數字／「？」可見，`v002 by TaiOne` 單行（18px）、純文字可選取、不可點擊。
-  - 核心互動（初始 25:00 → 設 15/3 → 開始 → 暫停 → 調 60:01／00:00 被拒 → 調 10:30 → 切繁中 → 音訊視窗 → 重整還原 `localStorage` → 「？」與空歷史清單）全過。
-  - 18 語系 ×（`390x844` 與 `320x568`）＋「？」對話框無水平溢位且含 `TaiOne` 連結。
-  - `offline.html`（`file://`）正常載入，保留 `v002 by TaiOne` 與 `#moreApps` 連結，無溢位。
-  - `console.error`: 0、`pageerror`: 0、失敗請求: 0。
+- **自動化單元測試**：`node --test tools/verify.mjs` **30/30 通過**（含 R042、R045 單一連結白名單與 R053 分享按鈕結構／18 語系測試）。
+- **無頭 Edge CDP 煙霧測試**：`1280x800`、`390x844`、`320x568` 與阿拉伯文 RTL「？」對話框無水平溢位；驗證 `#shareApp` 位於「？」頂端（高 48px）、點擊觸發複製與狀態提示、關閉對話框清空提示，且 `offline.html`（`file://`）同步具備 `v003 by TaiOne`、`#shareApp` 與 `#moreApps`；`console.error`: 0、`pageerror`: 0、失敗請求: 0。
 
-## 待討論與實機待測
+## 待追蹤與實機待測
 
-- **待討論（未改動程式）**：
-  - **R053 分享按鈕**：本專案屬純個人即時工具（無帶參數設定分享流程），建議將分享鍵放在「？」說明頁頂端顯眼處、不增加主畫面按鈕。
-  - **R045（提案 #2717）／R078（提案 #2750）**：追蹤 `webapp-kit` 範本定案後對齊白名單與 18 語系標準譯文。
-  - **`docs/WEBAPP-RULES.md`**：`check.mjs` 提示共用規範有新快照，可視需要同步。
-- **實機與外部後台待測**：iPhone／iPad Safari 與 Android Chrome 實機安裝名稱、頂端清晰度與手勢區、螢幕鍵盤遮擋與捲動、分割畫面、握持舒適度、實際聽音與音質、鎖屏提醒、長時間常亮、觸控長按選字貼上；GoatCounter 後台收件與 Search Console 驗證／索引狀態。
+- **待追蹤**：R045（#2717）／R078（#2750）待 `webapp-kit` 範本定案後對齊；若終端直連 `peterkuo.github.io:443` 逾時導致 `webApps` 公開目錄待補同步，待網路恢復後於 `webapp-kit` 補跑 `node tools/publish-app.mjs focus-clock --sync`。
+- **實機與外部後台待測**：iPhone／iPad Safari 與 Android Chrome 實機安裝名稱、頂端清晰度與手勢區、螢幕鍵盤遮擋與捲動、原生系統分享選單（`navigator.share`）、分割畫面、握持舒適度、實際聽音與音質、鎖屏提醒、長時間常亮、觸控長按選字貼上；GoatCounter 後台收件與 Search Console 驗證／索引狀態。

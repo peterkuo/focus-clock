@@ -329,6 +329,17 @@ test('R042 shows plain-text byline beside version and translated directory link 
   }
 });
 
+test('R053 places share control at the top of Help without adding a main-screen button', () => {
+  const page = read('index.html'), offline = read('offline.html');
+  assert.doesNotMatch(page.split('</main>')[0], /id="shareApp"/);
+  for (const doc of [page, offline]) {
+    assert.match(doc, /<dialog\b[^>]*aria-labelledby="guide">[\s\S]*?<\/form>\s*<button id="shareApp"[\s\S]*?<span id="shareStatus"[^>]*><\/span>\s*<p class="instructions">/);
+  }
+  for (const [lang, t] of Object.entries(messages)) {
+    for (const key of ['shareApp', 'shareCopied', 'shareFailed']) assert.ok(t[key]?.trim(), lang + ' ' + key);
+  }
+});
+
 // Test the same pure state transitions used in both the app and its download.
 const timer=runInNewContext(read('app.js').split('const el = id =>')[0]+
   '({advance,accumulated,loadState,remaining,settle,ready,midnight,minute,progress,adjustRemaining})');
