@@ -1,28 +1,56 @@
-# 專注鐘 v001 交接
+# 專注鐘（focus-clock）交接
 
-## 進度與決定（2026-12-21）
+## 目前狀態（2026-12-25）
 
-- 專注鐘 Focus Clock，已獲本次實作、Git、GH 同意。首次公開發行 v001，peterkuo/focus-clock，main 根目錄。正式入口 https://peterkuo.github.io/focus-clock/ 。靜態頁面、各語系連結與 sitemap.xml 已備妥。線上狀態以 Pages 部署及驗收紀錄為準。
-- 使用者選擇手機、平板優先，桌面也能用。參考 Time Timer MOD 的剩餘色塊及安靜運作（原廠連結見 RIGHTS.md），保留圓形時間感。使用者定案 C 款 16% 厚圓環、暖白數字、純黑背景、綠色專注、暖杏休息、深灰已過時間。手持設定、放桌遠看。低頻音效和節奏分列主鍵兩側，開始、暫停及繼續同位置，長按結束防誤觸。計時時控制項隱藏，輕觸喚回。沉浸時版本與工具列一同暫隱。
-- 可設定各 1–99 分鐘，預設 25/5。觸控轉動相對角度每 6 度加減一分鐘，也能點數字編輯，計時中僅調整下個階段起的長度。專注結束自動進入休息，休息結束等待使用者開始。刻度與暫停修改見文末。
-- 依原需求記今日專注、含已進行的部分，不含暫停和休息。以本機時鐘推算，重開按原截止時間結算，跨午夜僅取與今天交集。改系統時間會影響結果。未偵測是否實際讀書。無法限制其他 App。無共用規範修訂。
+- **已發布正式版**：`v001`（`origin/main` `3572961`，`peterkuo/focus-clock`，`main` 根目錄，https://peterkuo.github.io/focus-clock/ ）。已同步公開目錄 `webApps`（v075 `c3f80c9`）與 Local 清單；`history/index.json` 為首版空清單 `[]`。
+- **本版發布範圍（v002，已獲使用者授權 `git & gh`）**：
+  1. **R042 署名與公開清單連結**：頁首改為不可點擊、可選取的純文字 `v002 by TaiOne`（`dir="ltr"`，`by TaiOne` 淡灰 `#81847f` 對比純黑約 5.4:1，不寫入 `version.js`）；「？」說明底部補齊 18 語系 `#moreApps` 原生外開連結（`https://peterkuo.github.io/webApps/`，`target="_blank" rel="noopener noreferrer"`，含另開分頁 `aria-label`，觸控高 ≥ 44px），同步打包進 `offline.html`。
+  2. **R045／R078 單一連結白名單**：`tools/history.mjs` 與 `tools/verify.mjs` 採無 `/g` 精準白名單放行單一 R042 `#moreApps` 連結，仍嚴格拒絕重複連結、竄改網址與其他外部 `href`/`src`。
+  3. **專案知識庫**：新增 `docs/KNOWLEDGE.md`（三層位階，精簡記錄本專案決策與踩坑）。
+  4. **已送出共通規範提案**：`R078`（回條 `id: 2750`，`focus-clock-6a4cfea0-r042-template-18langs`）建議 `webapp-kit/template` 內建 R042 結構、18 語系標準 `moreApps`/`moreAppsLabel` 譯文與無 `/g` 單次白名單。
+- **未動項（留待討論）**：R053 分享按鈕（建議放「？」說明頁頂端，詳見下方待討論）；`docs/WEBAPP-RULES.md` 規則快照有新版（待後續需要時同步）。
 
-## 程式、版本和資料
+## 規格與使用者已確認決策
 
-- index.html、style.css、app.js 負責介面、計時及 Web Audio。音訊為合成雨聲、海浪、咖啡廳和可關閉的結束音，無外部檔、無靜音保活。自動隱藏 4.5 秒、長按 1.2 秒、試聽 5 秒。支援時請求螢幕 Wake Lock，休眠、切 App 可能影響聲音，重開後要觸碰才可恢復播放。區網 HTTP 不保證 Wake Lock 或 Service Worker。
-- localStorage 的 focus-clock.session、focus-clock.language 僅保存於當前來源與瀏覽器。無跨裝置同步。locales.js 和 tools/directory-names.json 包含 18 語言。icons/ 為 tools/icons.mjs 產生。授權見 LICENSE 與 docs/RIGHTS.md。
-- site.js、sw.js 控制瀏覽器與獨立安裝版的快取、查版隔離。一般分頁開啟時查版，安裝版在問號手動更新。執行中和暫停時不重載。history/index.json 首版空清單，正式發布前依共用規範封存前一版。offline.html 由 tools/offline.mjs 建置，固定版本、不含個人資料或統計。
-- 在專案目錄執行 node tools/prepare-preview.mjs、node --test tools/verify.mjs、node tools/preview.mjs 45262。本機預覽及離線均使用 v001。共用清單已登記 Local，顯示 v001；每次發布另須同步 webApps 與本機清單，查核兩站的版本與部署紀錄。已檢查 .gitignore，coverage/ 為忽略的本機測試檔和畫面。
+- **定位與配色**：手機、平板優先，兼顧桌面。純黑背景、暖白數字（`#F2EFE6`）、16% 厚圓環，B 自然沉靜配色（綠 `#96B894` 專注、杏 `#DDB58C` 休息、灰 `#414541` 已過時間）。參考 Time Timer MOD 操作概念（見 `docs/RIGHTS.md`），介面維持實體桌鐘感，新增功能前須先確認。
+- **計時規則**：專注與休息各 1–60 分鐘（預設 25 / 5）。專注固定每圈 60 分鐘（每分鐘 6°）；休息為由右向左縮短的暖杏色橫條。暫停點數字可改本段剩餘分秒（00:01 至「60 分鐘 − 已經過時間」），保留已累積時間、今日累計與下輪預設，儲存後維持暫停。專注結束自動進入休息，休息結束等待手動開始。
+- **防誤觸與選字**：開始／暫停／繼續同位置；計時中 4.5 秒自動隱藏控制項、輕觸喚回；暫停後長按結束鍵 1.2 秒防誤觸；一般文字與讀數自由選取，僅 `#ring`、`#mainAction`、`#finish` 局部停用選取避免誤操作。
+- **今日累計與隱私**：以本機時鐘推算，含已進行部分、不含暫停與休息，跨午夜只計當天交集。無帳號、無跨裝置同步、無法限制其他 App；更改系統時間會影響結果。
+- **音訊與保活**：僅以本機 Web Audio 即時合成雨聲、咖啡廳、海浪與可關閉的結束音，試聽 5 秒，無外部音檔、無靜音音訊保活（R020 符合）。支援時請求螢幕 Wake Lock。
+- **捷徑評估**：單功能首頁即直達，僅支援 `?lang=` 語系參數且不自動開始；無 Siri `.shortcut` 檔或外部 API（R035／R038 不適用）。
 
-## 驗證與後續
+## 檔案分工、資料保存、更新與統計
 
-- Node.js 24 的 25 項測試通過，含重開、跨日、延遲切換、提前結束、快取更新隔離、舊版封存、語言、下載及統計模擬。
-- Windows 無頭 Edge 模擬，18 語言 × 16 組視窗尺寸檢查主要操作與讀數邊界。iPhone、iPad、Android 手機及平板等尺寸，含直橫向、桌面與窄視窗。另驗證觸控開關、滑鼠轉 90 度增加 15 分、鍵盤調整、表單範圍與縮小視窗輸入、全螢幕、沉浸喚回、暫停/長按、重開續計。加速模擬 1/1 分鐘切換，專注只計 60000 毫秒。合成音以 Web Audio 播放狀態查核，未實際聽音。畫面及 QR 留在本機 coverage/。
-- Edge 查核語言自動回退、網址覆寫、手動重載、18 語系 manifest 及 Apple 標題，模擬 standalone 手動查版與斷網重開、一般頁離線重開、歷史空清單、問號下載與 Ctrl+S 單檔，獨立離線環境計時並切語言。模擬與實機分開。尚未驗證真機安裝名稱、Safari 與實體 Android、頂部與手勢區、螢幕鍵盤、分割畫面、握持、音質、鎖屏、續航與長時間常亮。
-## 2026-12-22 首發 v001
+- `index.html`、`style.css`、`app.js`、`locales.js`：介面、計時、Web Audio 與 18 語系（含 `tools/directory-names.json` 18 個在地名稱）。
+- `site.js`、`sw.js`、`download.js`、`versions.js`：R037 清單入口辨識（`from=webApps`）、瀏覽器與安裝版快取隔離（安裝版僅於「？」手動更新且執行中／暫停不重載）、單檔下載與歷史版本載入。
+- `localStorage`：`focus-clock.session`、`focus-clock.language`（僅存當前來源與裝置）。
+- `offline.html`：由 `tools/offline.mjs` 建置，固定版本、不含統計與個人資料，保留 R042 `#moreApps` 連結。
+- 統計：GoatCounter 僅在正式站固定路徑 `/focus-clock/` 記數，排除參數、預覽、離線與下載檔。
 
-- 採用 B 自然沉靜配色（#F2EFE6、#96B894、#DDB58C、#414541、純黑），包含主畫面圖示。專注固定一圈 60 分，每分鐘 6°；休息以本段總長為滿格。專注和休息各 1–60 分鐘，移除第二圈。暫停點數字可改本段剩餘分秒，畫面標示上限。已經過時間加新倒數總計不可超過一小時，今日累計不受單輪限制。舊預覽超限時縮短預設和未用時間，不清空今日累計。
-- 依 webapp-kit 18a3b25 同步規範。R034 說明按主題分段、標題加粗。允許選取一般文字與讀數，旋轉圓環及開始、長按結束鍵為防觸控誤選局部例外。R037 從 webApps 進入使用瀏覽器更新，清除來源參數，工具安裝版仍手動更新。
-- 捷徑評估。單功能首頁即直達，支援 ?lang=zh-TW 等語系，沿用機內節奏，不透過網址傳遞個人狀態或自動開始。iPhone、iPad 用 Safari 分享加入主畫面，Android 用 Chrome 安裝後點圖示。此次範圍不新增啟動設定選單、分享設定網址、Siri 檔或外部 API，R035/R038 無檔案交付。語音啟動、觸控長按選字、實際貼上仍待實機。
-- 本次 Node 測試 28 項通過（含本機偏好遷移、調整上限、色碼、18 語系與查版）。內建瀏覽器驗證清單參數清除、專注和休息 61 分均拒絕。前述舊版模擬不代表本次實機結果。GoatCounter 已測模擬請求，後台和 Search Console 驗證、網站地圖提交與索引未確認。
-- 首次提交後才能登記專屬收件及基準；由共用庫查 dispatch inbox 與 audit report。每次發行用 git rev-parse HEAD、git ls-remote origin refs/heads/main、gh api repos/peterkuo/focus-clock/pages、正式站 version.js 與 offline.html 核對。公開目錄見 https://peterkuo.github.io/webApps/ 。後續發布流程見 README。
+## 本機預覽、測試與發布指令
+
+```sh
+node tools/prepare-preview.mjs
+node --test tools/verify.mjs
+node tools/preview.mjs
+```
+
+- 確認 `git rev-parse --show-toplevel` 為 `focus-clock` 後執行。獲准存檔並發布後才在乾淨的 `main` 依共用流程發布（沿用已預覽版號不再加一），並核對 `origin/main`、Pages 部署、`version.js`、`offline.html`、公開目錄 `webApps` 與 Local 清單。
+
+## 驗證結果（2026-12-25，v002 本機）
+
+- **自動化單元測試**：`node --test tools/verify.mjs` **29/29 通過**（含新增 R042 結構／18 語系文案與 R045 單一連結白名單拒擋測試）。
+- **靜態與無頭 Edge 煙霧測試**：JS 語法全過、`index.html` 56 個 `id` 無重複、33 個連結／資源無壞鏈或漏檔、`sitemap.xml` 19 筆。Edge CDP 驗證：
+  - `1280x800`、`390x844`、`320x568`、`844x390` 均無水平溢位，頁首無重疊溢位，主按鍵／數字／「？」可見，`v002 by TaiOne` 單行（18px）、純文字可選取、不可點擊。
+  - 核心互動（初始 25:00 → 設 15/3 → 開始 → 暫停 → 調 60:01／00:00 被拒 → 調 10:30 → 切繁中 → 音訊視窗 → 重整還原 `localStorage` → 「？」與空歷史清單）全過。
+  - 18 語系 ×（`390x844` 與 `320x568`）＋「？」對話框無水平溢位且含 `TaiOne` 連結。
+  - `offline.html`（`file://`）正常載入，保留 `v002 by TaiOne` 與 `#moreApps` 連結，無溢位。
+  - `console.error`: 0、`pageerror`: 0、失敗請求: 0。
+
+## 待討論與實機待測
+
+- **待討論（未改動程式）**：
+  - **R053 分享按鈕**：本專案屬純個人即時工具（無帶參數設定分享流程），建議將分享鍵放在「？」說明頁頂端顯眼處、不增加主畫面按鈕。
+  - **R045（提案 #2717）／R078（提案 #2750）**：追蹤 `webapp-kit` 範本定案後對齊白名單與 18 語系標準譯文。
+  - **`docs/WEBAPP-RULES.md`**：`check.mjs` 提示共用規範有新快照，可視需要同步。
+- **實機與外部後台待測**：iPhone／iPad Safari 與 Android Chrome 實機安裝名稱、頂端清晰度與手勢區、螢幕鍵盤遮擋與捲動、分割畫面、握持舒適度、實際聽音與音質、鎖屏提醒、長時間常亮、觸控長按選字貼上；GoatCounter 後台收件與 Search Console 驗證／索引狀態。

@@ -31,13 +31,16 @@ test('18 languages, complete labels and primary language fallback', () => {
   assert.equal(detectLanguage([], 'fr-CA'),'fr');
 });
 
+const moreAppsLink = /<a id="moreApps" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer" data-text="moreApps" data-label="moreAppsLabel">[^<]*<\/a>/;
+
 test('one portable file with same version and full license', () => {
   const html = read('offline.html');
   assert.equal(html,offlineHTML(),'Rebuild with node tools/offline.mjs');
   assert.ok(html.includes(read('LICENSE').trimEnd()));
   assert.match(read('version.js').trim(), /^const RELEASE = 'v(?:\d{3}|[1-9]\d{3,})';$/);
   assert.ok(html.includes(read('version.js').trim()));
-  assert.doesNotMatch(html, /(?:href|src)\s*=|goatcounter|google-site-verification/i);
+  assert.match(html, moreAppsLink);
+  assert.doesNotMatch(html.replace(moreAppsLink, ''), /(?:href|src)\s*=|goatcounter|google-site-verification/i);
   assert.doesNotMatch(read('style.css'),/@import\b|url\(/i);
   assert.match(read('index.html'), /href="\.\/offline.html" download=/);
 });
@@ -305,9 +308,25 @@ test('archive builder refuses networked, unlicensed or unsupported storage copie
   const html = read('offline.html'), license = read('LICENSE');
   const version = html.match(/const RELEASE = '(v\d+)';/)[1];
   assert.match(fixedHTML(html,version,license),/Content-Security-Policy/);
+  assert.match(fixedHTML(html,version,license),moreAppsLink);
+  assert.throws(()=>fixedHTML(html+html.match(moreAppsLink)[0],version,license));
+  assert.throws(()=>fixedHTML(html.replace('https://peterkuo.github.io/webApps/','https://example.org/'),version,license));
   assert.throws(()=>fixedHTML(html+'fetch(url)',version,license));
   assert.throws(()=>fixedHTML(html,version,''));
   assert.throws(()=>fixedHTML(html+'localStorage.clear()',version,license));
+});
+
+test('R042 shows plain-text byline beside version and translated directory link in Help footer', () => {
+  const page = read('index.html'), offline = read('offline.html');
+  for (const doc of [page, offline]) {
+    assert.match(doc, /<span class="release" dir="ltr"><small id="version"><\/small> <span class="byline">by TaiOne<\/span><\/span>/);
+    assert.match(doc, /<footer>[\s\S]*?<a id="moreApps" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer" data-text="moreApps" data-label="moreAppsLabel">[\s\S]*?<\/footer>/);
+  }
+  for (const [lang, t] of Object.entries(messages)) {
+    assert.ok(t.moreApps?.includes('TaiOne'), lang + ' moreApps');
+    assert.ok(t.moreAppsLabel?.includes('TaiOne'), lang + ' moreAppsLabel');
+    assert.ok(t.moreAppsLabel !== t.moreApps, lang + ' moreAppsLabel should mention new tab');
+  }
 });
 
 // Test the same pure state transitions used in both the app and its download.
