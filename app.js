@@ -67,20 +67,28 @@ function advance(s,now) {
 }
 function validMinutes(v) { return Number.isInteger(v) && v>=1 && v<=limit; }
 const soundNames = ['silent','rain','cafe','sea'];
+const SCHEMA_VERSION = 1;
 function loadState(raw) {
   try {
     const s=JSON.parse(raw);
+    if (!s || typeof s !== 'object' || Array.isArray(s)) throw Error('Invalid state');
+    if (s.schemaVersion !== undefined && (!Number.isInteger(s.schemaVersion) || s.schemaVersion < 1)) {
+      throw Error('Invalid schema');
+    }
     // Keep preview users' preferences and earned time when migrating older timers.
-    if (s && Number.isInteger(s.focus) && Number.isInteger(s.rest)) {
+    if (Number.isInteger(s.focus) && Number.isInteger(s.rest)) {
       s.focus=Math.min(s.focus,limit);
       s.rest=Math.min(s.rest,limit);
     }
-    if (s && validMinutes(s.focus) && validMinutes(s.rest) &&
+    if (validMinutes(s.focus) && validMinutes(s.rest) &&
         ['focus','rest'].includes(s.phase) && soundNames.includes(s.sound) &&
         [s.total,s.day,s.left,s.length,s.volume].every(Number.isFinite) &&
         s.total>=0 && s.volume>=1 && s.volume<=100 && Number.isSafeInteger(s.length) &&
         s.left>0 && s.left<=s.length &&
         (s.start===null || Number.isFinite(s.start))) {
+      s.paused = s.paused === true;
+      s.chime = typeof s.chime === 'boolean' ? s.chime : true;
+      if (s.schemaVersion == null) s.schemaVersion = SCHEMA_VERSION;
       if (s.length>hour) {
         const budget=available(s);
         if (budget<=0) ready(s);
@@ -89,7 +97,7 @@ function loadState(raw) {
       return s;
     }
   } catch {}
-  const s={focus:25,rest:5,total:0,day:0,sound:'silent',volume:35,chime:true};
+  const s={schemaVersion:SCHEMA_VERSION,focus:25,rest:5,total:0,day:0,sound:'silent',volume:35,chime:true};
   ready(s);
   return s;
 }
@@ -100,12 +108,38 @@ const storageKey = 'focus-clock.language';
 const key = 'focus-clock.session';
 const language = el('language');
 const dialog = document.querySelector('dialog');
+const errorBar = el('errorBar');
+function showErrorBar() {
+  if (!errorBar) return;
+  if (typeof t === 'object' && t?.errorNotice) {
+    setText('errorText', t.errorNotice);
+    setText('errorReload', t.reloadApp);
+    setText('errorReset', t.resetApp);
+  }
+  errorBar.hidden = false;
+}
+window.addEventListener('error', event => {
+  if (event?.message || event?.error) showErrorBar();
+});
+window.addEventListener('unhandledrejection', event => {
+  if (event?.reason?.name === 'AbortError') return;
+  showErrorBar();
+});
+if (el('errorReload')) el('errorReload').onclick = () => history.go(0);
+if (el('errorReset')) el('errorReset').onclick = () => {
+  try {
+    localStorage.removeItem(key);
+    localStorage.removeItem(storageKey);
+  } catch {}
+  history.go(0);
+};
+if (el('errorDismiss')) el('errorDismiss').onclick = () => { errorBar.hidden = true; };
 let raw, choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
 try {
   choice ||= matchLanguage(localStorage.getItem(storageKey));
   raw=localStorage.getItem(key);
 } catch {}
-let state=loadState(raw), t, manifestURL, noticeTimeout, hideTimeout, tickTimeout, drag;
+let state=loadState(raw), t, manifestURL, noticeTimeout, noticeClearTimeout, hideTimeout, tickTimeout, drag;
 let progressAnimation, animationKey;
 el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
@@ -148,22 +182,31 @@ language.onchange = () => {
     else localStorage.removeItem(storageKey);
   } catch {}
   if (location.protocol !== 'file:') {
-    const url = new URL(location.href);
-    url.searchParams.delete('lang');
-    history.replaceState(null,'',url);
+    try {
+      const url = new URL(location.href);
+      url.searchParams.delete('lang');
+      history.replaceState(null,'',url);
+    } catch {}
   }
   translate();
 };
 window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
 function save(){
   try {localStorage.setItem(key, JSON.stringify(state));}
-  catch {notice(t.memory);}
+  catch {if (t?.memory) notice(t.memory);}
 }
 function notice(message){
   clearTimeout(noticeTimeout);
-  el('notice').textContent=message;
-  el('notice').hidden=false;
-  noticeTimeout=setTimeout(()=>el('notice').hidden=true,3800);
+  clearTimeout(noticeClearTimeout);
+  const box = el('notice');
+  box.textContent=message;
+  box.hidden=false;
+  void box.offsetWidth;
+  box.classList.add('visible');
+  noticeTimeout=setTimeout(()=>{
+    box.classList.remove('visible');
+    noticeClearTimeout=setTimeout(()=>{box.hidden=true;},220);
+  },3800);
 }
 function duration(ms){
   const m=Math.floor(ms/minute), lang=document.documentElement.lang;
@@ -199,8 +242,8 @@ function paintProgress(ms) {
   const value=bar ? fraction*100+'%' : fraction*100+' 100';
   const key=[state.phase,state.length,state.start,state.left].join('/');
   // The animation timeline can pause during sleep even while wall time advances.
-  const drift = progressAnimation &&
-    Math.abs(progressAnimation.effect.getTiming().duration-progressAnimation.currentTime-until);
+  const drift = progressAnimation && progressAnimation.effect &&
+    Math.abs(progressAnimation.effect.getTiming().duration-Number(progressAnimation.currentTime||0)-until);
   if(animationKey!==key || document.hidden || drift>250){
     progressAnimation?.cancel();
     progressAnimation=null;
@@ -267,6 +310,13 @@ function reveal(){
 el('reveal').onclick=reveal;
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||e.key==='Escape')return;
+  if(e.key==='?' && !document.querySelector('dialog[open]') &&
+      !e.target?.matches?.('input,textarea,select,[contenteditable]')){
+    e.preventDefault();
+    reveal();
+    dialog.showModal();
+    return;
+  }
   if(main.classList.contains('quiet')){
     reveal();e.preventDefault();el('mainAction').focus();
   } else if(state.start!==null) reveal();
@@ -275,22 +325,39 @@ main.addEventListener('pointerdown',()=>{if(!main.classList.contains('quiet')) r
 for(const d of document.querySelectorAll('dialog')){
   d.addEventListener('close',()=>{reveal();ambient();});
   d.addEventListener('click',e=>{
-    if(e.target.hasAttribute('data-close'))d.close();
+    if(e.target.hasAttribute('data-close')) { d.close(); return; }
+    if((d===dialog || d===el('audio')) && e.target===d){
+      const r=d.getBoundingClientRect();
+      if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) d.close();
+    }
   });
 }
-let shareTimeout;
+let shareTimeout, shareClearTimeout;
 const shareURL = 'https://peterkuo.github.io/focus-clock/';
 function setShareStatus(key, suffix = '') {
   clearTimeout(shareTimeout);
+  clearTimeout(shareClearTimeout);
   const status = el('shareStatus');
-  if (!key) { delete status.dataset.text; status.textContent = ''; return; }
+  if (!key) {
+    status.className = '';
+    delete status.dataset.text;
+    status.textContent = '';
+    return;
+  }
   if (suffix) {
+    status.className = 'fallback';
     delete status.dataset.text;
     status.textContent = t[key] + suffix;
   } else {
+    status.className = 'toast';
     status.dataset.text = key;
     status.textContent = t[key];
-    shareTimeout = setTimeout(() => setShareStatus(''), 3800);
+    void status.offsetWidth;
+    status.classList.add('visible');
+    shareTimeout = setTimeout(() => {
+      status.classList.remove('visible');
+      shareClearTimeout = setTimeout(() => setShareStatus(''), 240);
+    }, 1800);
   }
 }
 el('shareApp').onclick = async () => {
@@ -442,7 +509,8 @@ function tick(){
 }
 el('mainAction').onclick=()=>{
   if(drag)return;
-  el('notice').hidden=true;
+  clearTimeout(noticeTimeout);clearTimeout(noticeClearTimeout);
+  el('notice').classList.remove('visible');el('notice').hidden=true;
   const now=Date.now();
   if(advance(state,now)){changed();tick();return;}
   if(state.start!==null){

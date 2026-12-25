@@ -1,0 +1,2164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Focus Clock — a quiet study timer with adjustable breaks, ambient sounds and daily focus time.">
+  <meta name="apple-mobile-web-app-title" content="Focus Clock">
+  <title>Focus Clock</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root{font:100%/1.5 system-ui,"Microsoft JhengHei","PingFang TC",sans-serif;color-scheme:dark;color:#f2efe6;background:black;--accent:#96b894;--soft:#b2b2ac;--line:#313231;--top-gap:40px;--h:100vh}
+@supports(height:100dvh){:root{--h:100dvh}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0}
+main{height:var(--h);min-height:500px;display:grid;grid-template-rows:auto 1fr;position:relative;padding:calc(env(safe-area-inset-top,0px) + var(--top-gap)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+main.rest{--accent:#ddb58c}
+button,select,input,#offline{border:0;background:transparent;font:inherit;color:inherit;touch-action:manipulation;cursor:pointer;min-height:44px;min-width:44px;border-radius:14px;padding:0}
+button:active{filter:brightness(.82)}
+:focus-visible,.icon:focus-within{outline:2px solid var(--accent);outline-offset:3px}
+svg{display:block;width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+header,.row,.controls,#total,#mainAction,dialog form[method]{display:flex;align-items:center}
+header{margin:auto;width:min(100%,1120px);gap:4px}
+header strong{font-size:clamp(16px,2.2vw,21px);font-weight:600;line-height:1.15;overflow-wrap:anywhere}
+.mark{flex:none;width:21px;height:21px;margin-inline:5px 6px;border-radius:50%;background:conic-gradient(#96b894 75%,#414541 0);display:grid;place-items:center}
+.mark:after{content:"";background:black;border-radius:50%;width:13px;height:13px}
+.release{margin-inline:4px auto;font-size:12px;color:#999b96;white-space:nowrap;flex:none;user-select:text;-webkit-user-select:text}
+.release small{font-size:inherit;color:inherit}
+.byline{color:#81847f}
+.icon{width:44px;height:44px;flex:none;position:relative;display:grid;place-items:center;color:#c7c7bf;border-radius:50%}
+.icon svg{width:22px;height:22px}
+select{position:absolute;inset:0;opacity:0;width:100%;background:#222}
+.face{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(20px,5vh,64px);padding:12px 0 28px;min-height:0}
+#dial{flex:none;width:clamp(180px,min(89vw,var(--space,calc(var(--h) - 355px))),580px);max-width:100%;aspect-ratio:1;position:relative;container-type:inline-size}
+#ring{position:absolute;inset:0;border-radius:50%;touch-action:none;cursor:grab}
+#ring:active{cursor:grabbing}
+#ring svg{width:100%;height:100%;stroke-width:32;stroke-linecap:butt}
+.track{stroke:#414541}
+#arc{stroke:var(--accent)}
+#bar{position:absolute;left:50%;transform:translateX(-50%);top:68%;width:94%;height:8%;background:#414541;border-radius:999px;overflow:hidden}
+#fill{height:100%;border-radius:inherit;background:var(--accent)}
+.quiet #bar{width:min(82vw,145%);height:9%}
+#editHint{position:absolute;top:70%;display:flex;align-items:center;justify-content:center;gap:1.5cqi;color:var(--soft);font-size:clamp(11px,4cqi,21px);line-height:1.15;max-width:80%}
+.rest #editHint{top:96%}
+#digits{position:absolute;inset:17%;display:grid;place-items:center;border-radius:50%;width:66%;height:66%}
+#time{font:600 clamp(26px,8vmin,86px)/1 Arial,sans-serif;font-size:21cqi;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+#phase{position:absolute;bottom:68%;font-size:15px;font-size:clamp(12px,5cqi,24px);font-weight:500;color:var(--accent);width:86%;line-height:1.15;text-wrap:balance}
+.rest #phase{width:130%;bottom:70%;font-size:clamp(14px,6cqi,28px)}
+#digits svg{width:5.5cqi;height:5.5cqi;flex:none}
+button:disabled,#ring[aria-disabled=true]{cursor:default;opacity:1}
+aside{position:relative;display:grid;justify-items:center;gap:clamp(18px,3.6vh,36px);width:min(100%,465px)}
+#total{color:var(--soft);gap:9px;font-size:clamp(15px,2vmin,19px);justify-content:center;text-align:center}
+#total svg{stroke-width:3;width:19px;height:19px;color:var(--accent);flex:none}
+#amount{color:#eeeae0;font-weight:550;font-variant-numeric:tabular-nums}
+.controls{width:100%;justify-content:space-between;gap:6px}
+.controls button:not(#mainAction){display:grid;place-items:center;gap:6px;font-size:14px;line-height:1.2;color:#d4d4cb;width:25%;overflow-wrap:anywhere;min-height:60px;padding:4px 0}
+.controls button:not(#mainAction) svg{width:26px;height:26px}
+#mainAction,.confirm{background:var(--accent);color:#11150e;font-weight:650;border-radius:70px;font-size:clamp(18px,2.4vw,22px);justify-content:center;gap:8px;padding:8px 12px;min-height:clamp(60px,8vh,76px);line-height:1.2}
+#mainAction{width:49%}
+#mainAction span{overflow-wrap:anywhere;min-width:0}
+#mainAction svg{fill:currentColor;stroke:none;flex:none;width:22px;height:22px}
+#finish{position:absolute;top:calc(100% + 5px);padding-inline:14px;color:#edb9a6;touch-action:none;background:linear-gradient(#492f2a,#492f2a) no-repeat left / 0 100%}
+#finish.hold{background-size:100% 100%;transition:background-size 1.2s linear}
+#notice{position:fixed;inset:auto 12px max(12px,env(safe-area-inset-bottom));margin:auto;font-size:14px;text-align:center;background:#212321;border-radius:14px;max-width:480px;padding:10px 14px;pointer-events:none}
+#reveal{position:fixed;inset:0;width:100%;height:100%;border-radius:0}
+.quiet header,.quiet aside,.quiet #digits svg{visibility:hidden}
+.quiet .face{position:absolute;inset:0;display:grid;place-items:center;padding:0}
+.quiet #dial{position:absolute;width:min(94vw,calc(var(--h) * .94));max-width:none}
+#phase:lang(it),#phase:lang(fr),#phase:lang(es),#phase:lang(vi),#phase:lang(id){font-size:clamp(10px,4cqi,21px)}
+#digits:disabled{color:inherit;-webkit-text-fill-color:currentColor}
+#digits:disabled #time{color:#f2efe6}
+#time{font-family:Arial,sans-serif}
+.quiet #reveal{z-index:2}
+
+@media(max-height:710px){
+  .face{gap:14px;padding-bottom:36px}
+  #dial{--space:calc(var(--h) - 294px)}
+  aside{gap:14px}
+}
+@media(max-width:370px){
+  header{gap:0}.mark{display:none}
+  #mainAction{font-size:16px;gap:3px;padding:6px}
+  .controls button:not(#mainAction){font-size:12px}
+}
+@media(min-aspect-ratio:6/5), (orientation:landscape) and (max-height:600px){
+  main{min-height:300px}
+  .face{flex-direction:row;gap:clamp(16px,7vw,128px);padding:0 0 20px}
+  #dial{width:clamp(158px,min(45vw,calc(var(--h) - 146px)),600px)}
+  aside{width:min(42vw,440px);gap:36px}
+  #total{font-size:clamp(16px,1.8vw,22px)}
+}
+@media(max-height:500px){
+  :root{--top-gap:28px}
+  .face{gap:4vw;padding:0}
+  main{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+  #dial{width:min(40vw,calc(var(--h) - 104px))}
+  aside{gap:14px;width:min(46vw,365px)}
+  #mainAction{font-size:16px;min-height:52px;padding:6px}
+  .controls button:not(#mainAction){font-size:12px}
+}
+@media(hover:hover){.icon:hover,.controls button:not(#mainAction):hover{background:#181918}#mainAction:hover{filter:brightness(1.07)}}
+dialog{background:#191a19;color:#f6f4eb;width:min(92vw,27rem);max-height:85vh;max-height:min(85dvh,var(--available,100vh));border:1px solid var(--line);border-radius:24px;padding:22px;overflow:auto;overflow-wrap:anywhere}
+dialog::backdrop{background:#000b}
+.row,dialog form[method]{justify-content:space-between;gap:12px}
+dialog label{min-height:64px}
+dialog input{accent-color:var(--accent)}
+input[type=number]{user-select:text;font-size:22px;text-align:center;background:#303230;width:5rem;cursor:text}
+.timeFields{display:flex;align-items:flex-start;justify-content:center;gap:10px;margin:22px auto 0}
+.timeFields label{display:grid;justify-items:center;gap:6px;color:var(--soft);font-size:.9rem}
+.timeFields input{width:min(28vw,7rem);height:64px;font:600 36px/1 Arial,sans-serif;color:#f2efe6;appearance:textfield}
+.timeFields input::-webkit-inner-spin-button{appearance:none}
+.timeFields b{line-height:64px;font-size:30px}
+#adjustNote{text-align:center;margin-bottom:0}
+input[type=checkbox]{min-width:24px;width:24px;min-height:24px;height:24px}
+input[type=range]{width:55%}
+dialog p,footer{color:#bbbcb6;font-size:.94rem;line-height:1.6}
+dialog h2{margin:0;font-size:1.2rem}
+dialog h3{font-size:1rem;margin-bottom:4px}
+dialog h3+p{margin-top:4px}
+#close,[data-close]{font-size:26px;background:#292a29;border-radius:50%}
+dialog a,dialog summary{color:var(--accent);cursor:pointer}
+#offline,#update,#choices button{display:block;width:100%;background:#282a28;padding:12px;text-align:center;text-decoration:none}
+#shareApp{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;background:var(--accent);color:#11150e;font-weight:650;padding:10px 14px;border-radius:14px;min-height:48px;overflow-wrap:anywhere}
+#shareApp svg{width:20px;height:20px;flex:none}
+#shareStatus:not(:empty){display:block;margin-top:8px;font-size:.9rem;color:var(--accent);text-align:center;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+#choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:20px 0}
+#choices [aria-pressed=true]{color:var(--accent);box-shadow:inset 0 0 0 2px}
+.confirm{margin-top:18px;width:100%;font-size:17px;min-height:48px}
+pre{white-space:pre-wrap}
+footer{border-top:1px solid var(--line);margin-top:1rem}
+footer a{display:flex;align-items:center;width:fit-content;max-width:100%;min-height:44px;overflow-wrap:anywhere}
+#update[hidden]{display:none}
+#update:disabled { opacity:.6 }
+#updateStatus:not(:empty) { display:block; margin-block:6px; font-size:.94rem }
+#offline { overflow-wrap:anywhere }
+
+/* Keep the release chooser inside Help. Allow long labels and large text. */
+#versions { margin-block:1rem; border-block:1px solid var(--line,#d3d3c9); overflow-wrap:anywhere }
+#versions summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
+#versions[open] { padding-bottom:10px }
+#versions p { margin:6px 0 12px; font-size:.94rem; line-height:1.5 }
+.current-version { font-weight:600 }
+#pastVersions { list-style:none; padding:0; margin:0 }
+#pastVersions li { display:flex; align-items:center; gap:6px; padding:8px 0; border-top:1px solid var(--line,#d3d3c9); flex-wrap:wrap }
+#pastVersions div { flex:1 0 6rem; font-weight:600; font-variant-numeric:tabular-nums }
+#pastVersions time { display:block; font-weight:400; font-size:.85rem; color:var(--soft,inherit) }
+#pastVersions a,#allVersions { display:flex; align-items:center; justify-content:center; font:inherit; color:inherit; background:var(--line,#e5e5dc); text-decoration:none; padding:8px 12px; border-radius:12px; min-width:48px; min-height:44px; text-align:center; touch-action:manipulation }
+#pastVersions span { display:flex; flex-wrap:wrap; gap:6px; flex:2 0 max-content; max-width:100% }
+#pastVersions a { flex:1 0 auto; min-width:4rem; max-width:100%; overflow-wrap:break-word }
+#allVersions { width:100%; margin-top:4px; cursor:pointer }
+#versions [hidden] { display:none }
+#versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
+#pastVersions a:active { opacity:.72 }
+
+#ring,#mainAction,#finish{-webkit-user-select:none;user-select:none}
+#digits,#time,#phase{-webkit-user-select:text;user-select:text}
+#allowed{display:block;text-align:center;color:var(--accent);font-variant-numeric:tabular-nums}
+.instructions{margin-block:1.1rem;line-height:1.65}
+.instructions strong{color:#f2efe6;font-weight:650}
+</style>
+</head>
+<body>
+  <main>
+    <header>
+      <span class="mark" aria-hidden="true"></span>
+      <strong data-text="title">Focus Clock</strong>
+      <span class="release" dir="ltr"><small id="version"></small> <span class="byline">by TaiOne</span></span>
+      <label class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M3 12h18M12 3c-5 5-5 13 0 18 5-5 5-13 0-18Z"/></svg><select id="language" aria-label="Language"></select></label>
+      <button id="full" class="icon" data-label="full"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+      <button id="help" class="icon" aria-label="Help" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9.3 9.2a2.76 2.76 0 1 1 4.1 2.4q-1.4.7-1.4 2M12 16.7v.1"/></svg></button>
+    </header>
+    <div class="face">
+      <div id="dial" dir="ltr">
+        <div id="ring" tabindex="0" role="slider" aria-valuemin="1" aria-valuemax="60" data-label="minutes">
+          <svg viewBox="0 0 200 200" aria-hidden="true">
+            <circle class="track" cx="100" cy="100" r="84"/>
+            <circle id="arc" cx="100" cy="100" r="84" pathLength="100" stroke-dasharray="41.6667 100" transform="rotate(-90 100 100)"/>
+          </svg>
+        </div>
+        <div id="bar" aria-hidden="true" hidden><div id="fill"></div></div>
+        <button id="digits" data-label="minutes" aria-describedby="phase time paused">
+          <span id="phase" dir="auto">Focus · 25 min</span>
+          <span id="time" role="timer">25:00</span>
+          <span id="editHint">
+            <span id="paused" data-text="paused" dir="auto" hidden></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12q1-1 2 0l2 2q1 1 0 2L8 20l-5 1zM14 6l4 4"/></svg>
+          </span>
+        </button>
+      </div>
+      <aside>
+        <div id="total"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-5m7 5V5m7 14V9"/></svg><span data-text="today">Today</span><bdi id="amount"></bdi></div>
+        <div class="controls">
+          <button id="sounds" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></svg><span id="soundLabel"></span></button>
+          <button id="mainAction">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path id="play" d="M6 4Q6 2 8 3L21 11Q22.5 12 21 13L8 21Q6 22 6 20Z"/><path id="pause" d="M5 4h5v16H5zM14 4h5v16h-5z" hidden="hidden"/></svg>
+            <span id="action">Start</span>
+          </button>
+          <button id="rhythm" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m4 0h11M3 17h11m4 0h3M10 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg><bdi id="preset" dir="ltr">25 / 5</bdi></button>
+        </div>
+        <button id="finish" data-text="finish" hidden>Hold to end</button>
+      </aside>
+    </div>
+    <button id="reveal" data-label="show" hidden></button>
+    <div role="status" id="notice" hidden></div>
+  </main>
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <button id="shareApp" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0-12-4 4m4-4 4 4M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg><span data-text="shareApp">Share this app</span></button>
+    <span id="shareStatus" role="status"></span>
+    <p class="instructions"><strong data-text="start"></strong><br><span data-text="guideText"></span></p>
+    <p class="instructions"><strong data-text="minutes"></strong><br><span data-text="scaleGuide"></span></p>
+    <p class="instructions"><strong data-text="remaining"></strong><br><span data-text="adjustGuide"></span></p>
+    <p class="instructions"><strong data-text="chime"></strong><br><span data-text="warning"></span></p>
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps" data-label="moreAppsLabel">More apps by TaiOne ↗</a>
+    </footer>
+  </dialog>
+  <dialog id="settings" aria-labelledby="minutes">
+    <form id="edit">
+      <div class="row"><h2 id="minutes" data-text="minutes"></h2><button type="button" data-close data-label="close">×</button></div>
+      <label class="row"><span data-text="focus"></span><input id="work" type="number" min="1" max="60" required inputmode="numeric"></label>
+      <label class="row"><span data-text="rest"></span><input id="rest" type="number" min="1" max="60" required inputmode="numeric"></label>
+      <p data-text="next" id="next" hidden></p>
+      <button class="confirm" data-text="save"></button>
+    </form>
+  </dialog>
+  <dialog id="adjust" aria-labelledby="adjustTitle">
+    <form id="editRemaining">
+      <div class="row"><h2 id="adjustTitle" data-text="remaining"></h2><button type="button" data-close data-label="close">×</button></div>
+      <div class="timeFields" dir="ltr">
+        <label><input id="leftMin" type="number" inputmode="numeric" min="0" max="60" required><span data-text="minUnit" dir="auto"></span></label>
+        <b aria-hidden="true">:</b>
+        <label><input id="leftSec" type="number" inputmode="numeric" min="0" max="59" required><span data-text="secUnit" dir="auto"></span></label>
+      </div>
+      <bdi id="allowed" dir="ltr"></bdi>
+      <p id="adjustNote" data-text="onlyNow"></p>
+      <button class="confirm" data-text="save"></button>
+    </form>
+  </dialog>
+  <dialog id="audio" aria-labelledby="audioTitle">
+    <div class="row"><h2 id="audioTitle" data-text="sounds"></h2><button data-close data-label="close">×</button></div>
+    <div id="choices"></div>
+    <label class="row"><span data-text="volume"></span><input type="range" id="volume" min="1" max="100"></label>
+    <label class="row"><span data-text="chime"></span><input type="checkbox" id="chime"></label>
+    <p class="instructions"><strong data-text="chime"></strong><br><span data-text="warning"></span></p>
+  </dialog>
+<script>
+const RELEASE = 'v003';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsLabel": "More apps by TaiOne (opens in a new tab)",
+    "shareApp": "Share this app",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Copy link:",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
+    "moreAppsLabel": "查看 TaiOne 的其他應用程式（另開分頁）",
+    "shareApp": "分享此應用程式",
+    "shareCopied": "已複製連結。",
+    "shareFailed": "請複製連結：",
+    "clear": "清除",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "moreApps": "查看 TaiOne 的其他应用 ↗",
+    "moreAppsLabel": "查看 TaiOne 的其他应用（在新标签页中打开）",
+    "shareApp": "分享此应用",
+    "shareCopied": "已复制链接。",
+    "shareFailed": "请复制链接：",
+    "clear": "清除",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。"
+  },
+  "ja": {
+    "name": "日本語",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "moreApps": "TaiOne の他のアプリを見る ↗",
+    "moreAppsLabel": "TaiOne の他のアプリを見る（新しいタブで開く）",
+    "shareApp": "このアプリを共有",
+    "shareCopied": "リンクをコピーしました。",
+    "shareFailed": "リンクをコピー：",
+    "clear": "クリア",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+  },
+  "ko": {
+    "name": "한국어",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "moreApps": "TaiOne의 다른 앱 보기 ↗",
+    "moreAppsLabel": "TaiOne의 다른 앱 보기 (새 탭에서 열기)",
+    "shareApp": "이 앱 공유",
+    "shareCopied": "링크가 복사되었습니다.",
+    "shareFailed": "링크 복사:",
+    "clear": "초기화",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+  },
+  "es": {
+    "name": "Español",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "moreApps": "Más apps de TaiOne ↗",
+    "moreAppsLabel": "Más apps de TaiOne (se abre en una pestaña nueva)",
+    "shareApp": "Compartir esta app",
+    "shareCopied": "Enlace copiado.",
+    "shareFailed": "Copiar enlace:",
+    "clear": "Borrar",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
+  },
+  "pt": {
+    "name": "Português",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "moreApps": "Mais apps de TaiOne ↗",
+    "moreAppsLabel": "Mais apps de TaiOne (abre em uma nova aba)",
+    "shareApp": "Compartilhar este app",
+    "shareCopied": "Link copiado.",
+    "shareFailed": "Copiar link:",
+    "clear": "Limpar",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
+  },
+  "fr": {
+    "name": "Français",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "moreApps": "Autres applis de TaiOne ↗",
+    "moreAppsLabel": "Autres applis de TaiOne (ouvre un nouvel onglet)",
+    "shareApp": "Partager cette appli",
+    "shareCopied": "Lien copié.",
+    "shareFailed": "Copier le lien :",
+    "clear": "Effacer",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
+  },
+  "de": {
+    "name": "Deutsch",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "moreApps": "Weitere Apps von TaiOne ↗",
+    "moreAppsLabel": "Weitere Apps von TaiOne (öffnet in neuem Tab)",
+    "shareApp": "Diese App teilen",
+    "shareCopied": "Link kopiert.",
+    "shareFailed": "Link kopieren:",
+    "clear": "Löschen",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+  },
+  "it": {
+    "name": "Italiano",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "moreApps": "Altre app di TaiOne ↗",
+    "moreAppsLabel": "Altre app di TaiOne (si apre in una nuova scheda)",
+    "shareApp": "Condividi questa app",
+    "shareCopied": "Link copiato.",
+    "shareFailed": "Copia link:",
+    "clear": "Azzera",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
+  },
+  "ru": {
+    "name": "Русский",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "moreApps": "Другие приложения TaiOne ↗",
+    "moreAppsLabel": "Другие приложения TaiOne (откроется в новой вкладке)",
+    "shareApp": "Поделиться приложением",
+    "shareCopied": "Ссылка скопирована.",
+    "shareFailed": "Скопируйте ссылку:",
+    "clear": "Сброс",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
+  },
+  "tr": {
+    "name": "Türkçe",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "moreApps": "TaiOne'ın diğer uygulamaları ↗",
+    "moreAppsLabel": "TaiOne'ın diğer uygulamaları (yeni sekmede açılır)",
+    "shareApp": "Bu uygulamayı paylaş",
+    "shareCopied": "Bağlantı kopyalandı.",
+    "shareFailed": "Bağlantıyı kopyala:",
+    "clear": "Sıfırla",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
+  },
+  "ar": {
+    "name": "العربية",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "moreApps": "المزيد من تطبيقات TaiOne ↗",
+    "moreAppsLabel": "المزيد من تطبيقات TaiOne (يُفتح في علامة تبويب جديدة)",
+    "shareApp": "مشاركة هذا التطبيق",
+    "shareCopied": "تم نسخ الرابط.",
+    "shareFailed": "انسخ الرابط:",
+    "clear": "مسح",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "moreApps": "TaiOne के अन्य ऐप देखें ↗",
+    "moreAppsLabel": "TaiOne के अन्य ऐप देखें (नए टैब में खुलेगा)",
+    "shareApp": "इस ऐप को साझा करें",
+    "shareCopied": "लिंक कॉपी किया गया।",
+    "shareFailed": "लिंक कॉपी करें:",
+    "clear": "रीसेट",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "moreApps": "TaiOne-এর অন্যান্য অ্যাপ দেখুন ↗",
+    "moreAppsLabel": "TaiOne-এর অন্যান্য অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)",
+    "shareApp": "এই অ্যাপটি শেয়ার করুন",
+    "shareCopied": "লিঙ্ক কপি হয়েছে।",
+    "shareFailed": "লিঙ্ক কপি করুন:",
+    "clear": "মুছুন",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "moreApps": "Aplikasi lain dari TaiOne ↗",
+    "moreAppsLabel": "Aplikasi lain dari TaiOne (buka di tab baru)",
+    "shareApp": "Bagikan aplikasi ini",
+    "shareCopied": "Tautan disalin.",
+    "shareFailed": "Salin tautan:",
+    "clear": "Hapus",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "moreApps": "Các ứng dụng khác của TaiOne ↗",
+    "moreAppsLabel": "Các ứng dụng khác của TaiOne (mở trong tab mới)",
+    "shareApp": "Chia sẻ ứng dụng này",
+    "shareCopied": "Đã sao chép liên kết.",
+    "shareFailed": "Sao chép liên kết:",
+    "clear": "Xóa",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
+  },
+  "th": {
+    "name": "ไทย",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "moreApps": "ดูแอปอื่น ๆ ของ TaiOne ↗",
+    "moreAppsLabel": "ดูแอปอื่น ๆ ของ TaiOne (เปิดในแท็บใหม่)",
+    "shareApp": "แชร์แอปนี้",
+    "shareCopied": "คัดลอกลิงก์แล้ว",
+    "shareFailed": "คัดลอกลิงก์:",
+    "clear": "ล้าง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+
+const clockLabels = {
+  "en": {
+    "title": "Focus Clock",
+    "focus": "Focus",
+    "rest": "Break",
+    "start": "Start",
+    "pause": "Pause",
+    "resume": "Resume",
+    "paused": "Paused",
+    "finish": "Hold to end",
+    "today": "Today",
+    "sounds": "Ambient sound",
+    "silent": "Quiet",
+    "rain": "Rain",
+    "cafe": "Café",
+    "sea": "Waves",
+    "volume": "Volume",
+    "chime": "End chime",
+    "minutes": "Duration (min)",
+    "save": "Save",
+    "next": "Changes apply from the next phase.",
+    "full": "Full screen",
+    "noFull": "Full screen unavailable. Try adding to your home screen.",
+    "show": "Show controls",
+    "done": "Break over",
+    "memory": "Cannot save on this device.",
+    "warning": "Keep this page visible. Locking, switching apps or muting may silence alerts.",
+    "guideText": "Drag the ring or tap the time to set minutes. Tap to reveal controls. Pause and hold to end. Breaks start automatically. Only focus time counts, saved on this device. Choose a sound to preview.",
+    "scaleGuide": "Each phase lasts up to 60 minutes. One green lap is 60 minutes. The amber bar shows the fraction of your break left.",
+    "remaining": "Time left",
+    "minUnit": "Minutes",
+    "secUnit": "Seconds",
+    "onlyNow": "This phase only. Your presets stay the same.",
+    "adjustGuide": "Pause and tap the countdown to adjust time left. Press Resume when ready."
+  },
+  "zh-TW": {
+    "title": "專注鐘",
+    "focus": "專注",
+    "rest": "休息",
+    "start": "開始",
+    "pause": "暫停",
+    "resume": "繼續",
+    "paused": "已暫停",
+    "finish": "長按結束",
+    "today": "今日專注",
+    "sounds": "環境音",
+    "silent": "安靜",
+    "rain": "雨聲",
+    "cafe": "咖啡廳",
+    "sea": "海浪",
+    "volume": "音量",
+    "chime": "到時提示音",
+    "minutes": "時間設定（分鐘）",
+    "save": "儲存",
+    "next": "從下一個階段起套用新時間。",
+    "full": "全螢幕",
+    "noFull": "此環境不支援全螢幕，可試著加入主畫面。",
+    "show": "顯示控制項",
+    "done": "休息結束",
+    "memory": "此裝置無法儲存紀錄。",
+    "warning": "請保持畫面開啟，鎖屏、切換 App 或靜音可能聽不到提醒。",
+    "guideText": "轉動圓環或點數字調整時間。輕觸畫面叫回控制項，暫停後可長按結束。專注結束自動休息，今日只累計專注時間，紀錄存在此裝置。點選環境音即可試聽。",
+    "scaleGuide": "專注與休息每段最多 60 分鐘。綠色圓環每圈 60 分鐘，杏色橫條表示這次休息還剩幾成。",
+    "remaining": "剩餘時間",
+    "minUnit": "分",
+    "secUnit": "秒",
+    "onlyNow": "只調整這一段，原本的設定不變。",
+    "adjustGuide": "暫停後點倒數數字，可以調整本段剩餘時間。儲存後按「繼續」才會開始倒數。"
+  },
+  "zh-CN": {
+    "title": "专注钟",
+    "focus": "专注",
+    "rest": "休息",
+    "start": "开始",
+    "pause": "暂停",
+    "resume": "继续",
+    "paused": "已暂停",
+    "finish": "长按结束",
+    "today": "今日专注",
+    "sounds": "环境音",
+    "silent": "安静",
+    "rain": "雨声",
+    "cafe": "咖啡厅",
+    "sea": "海浪",
+    "volume": "音量",
+    "chime": "到时提示音",
+    "minutes": "时间设置（分钟）",
+    "save": "保存",
+    "next": "新时间从下一阶段生效。",
+    "full": "全屏",
+    "noFull": "不支持全屏，可尝试添加到主屏幕。",
+    "show": "显示控制项",
+    "done": "休息结束",
+    "memory": "无法在此设备上保存。",
+    "warning": "请保持页面打开，锁屏、切换应用或静音可能听不到提醒。",
+    "guideText": "转动圆环或轻点数字调整时间。轻触显示控件，暂停后可长按结束。专注结束自动休息，只累计专注时间，记录存在本机。点选环境音试听。",
+    "scaleGuide": "专注与休息每段最多 60 分钟。绿色圆环每圈 60 分钟，杏色横条显示本次休息的剩余比例。",
+    "remaining": "剩余时间",
+    "minUnit": "分",
+    "secUnit": "秒",
+    "onlyNow": "只调整当前阶段，不改变原有设置。",
+    "adjustGuide": "暂停后点倒计时数字可调整本段剩余时间。保存后按“继续”恢复倒计时。"
+  },
+  "ja": {
+    "title": "集中タイマー",
+    "focus": "集中",
+    "rest": "休憩",
+    "start": "開始",
+    "pause": "一時停止",
+    "resume": "再開",
+    "paused": "停止中",
+    "finish": "長押しで終了",
+    "today": "今日の集中",
+    "sounds": "環境音",
+    "silent": "無音",
+    "rain": "雨",
+    "cafe": "カフェ",
+    "sea": "波",
+    "volume": "音量",
+    "chime": "終了音",
+    "minutes": "時間設定（分）",
+    "save": "保存",
+    "next": "次の区間から反映します。",
+    "full": "全画面",
+    "noFull": "全画面にできません。ホーム画面への追加をお試しください。",
+    "show": "操作を表示",
+    "done": "休憩終了",
+    "memory": "保存できません。",
+    "warning": "画面を開いたままにしてください。ロック、アプリ切替、消音で通知音が鳴らない場合があります。",
+    "guideText": "リングを回すか時間をタップして設定します。タップで操作を表示し、一時停止後に長押しで終了します。自動で休憩に入り、集中時間だけを端末に保存します。環境音を選ぶと試聴できます。",
+    "scaleGuide": "緑の円は1周60分です。オレンジのバーは休憩の残りの割合です。",
+    "remaining": "残り時間",
+    "minUnit": "分",
+    "secUnit": "秒",
+    "onlyNow": "今回のみ変更し、設定はそのままです。",
+    "adjustGuide": "一時停止して数字をタップすると残り時間を変更できます。保存後に「再開」を押してください。"
+  },
+  "ko": {
+    "title": "집중 시계",
+    "focus": "집중",
+    "rest": "휴식",
+    "start": "시작",
+    "pause": "일시 정지",
+    "resume": "계속",
+    "paused": "일시 정지",
+    "finish": "길게 눌러 종료",
+    "today": "오늘 집중",
+    "sounds": "배경음",
+    "silent": "무음",
+    "rain": "빗소리",
+    "cafe": "카페",
+    "sea": "파도",
+    "volume": "음량",
+    "chime": "종료 알림음",
+    "minutes": "시간 설정(분)",
+    "save": "저장",
+    "next": "다음 구간부터 적용됩니다.",
+    "full": "전체 화면",
+    "noFull": "전체 화면을 지원하지 않습니다. 홈 화면에 추가해 보세요.",
+    "show": "버튼 표시",
+    "done": "휴식 종료",
+    "memory": "저장할 수 없습니다.",
+    "warning": "화면을 켜 두세요. 잠금, 앱 전환 또는 음소거 시 알림이 들리지 않을 수 있습니다.",
+    "guideText": "링을 돌리거나 시간을 탭해 설정하세요. 탭하면 버튼이 보입니다. 일시 정지 후 길게 눌러 종료합니다. 휴식은 자동으로 시작되며 집중 시간만 기기에 저장됩니다. 배경음을 선택해 들어 보세요.",
+    "scaleGuide": "초록색 한 바퀴는 60분입니다. 살구색 막대는 남은 휴식 시간의 비율입니다.",
+    "remaining": "남은 시간",
+    "minUnit": "분",
+    "secUnit": "초",
+    "onlyNow": "이번 구간만 변경하고 기본 설정은 유지합니다.",
+    "adjustGuide": "일시 정지 후 숫자를 눌러 남은 시간을 바꾸세요. 저장한 뒤 계속을 누르세요."
+  },
+  "es": {
+    "title": "Reloj de enfoque",
+    "focus": "Enfoque",
+    "rest": "Pausa",
+    "start": "Iniciar",
+    "pause": "Pausar",
+    "resume": "Seguir",
+    "paused": "En pausa",
+    "finish": "Mantén para terminar",
+    "today": "Hoy",
+    "sounds": "Ambiente",
+    "silent": "Silencio",
+    "rain": "Lluvia",
+    "cafe": "Café",
+    "sea": "Olas",
+    "volume": "Volumen",
+    "chime": "Aviso final",
+    "minutes": "Duración (min)",
+    "save": "Guardar",
+    "next": "Se aplica a partir de la próxima fase.",
+    "full": "Pantalla completa",
+    "noFull": "No disponible. Prueba a añadir a la pantalla de inicio.",
+    "show": "Mostrar controles",
+    "done": "Fin del descanso",
+    "memory": "No se puede guardar.",
+    "warning": "Deja la página visible. El bloqueo, el silencio o cambiar de app pueden impedir el aviso.",
+    "guideText": "Gira el aro o toca el tiempo para ajustarlo. Toca para ver los controles. Pausa y mantén pulsado para terminar. El descanso es automático. Solo se guarda el tiempo de concentración en este dispositivo. Elige un sonido para probarlo.",
+    "scaleGuide": "Una vuelta verde son 60 minutos. La barra naranja muestra la proporción de descanso restante.",
+    "remaining": "Tiempo restante",
+    "minUnit": "Minutos",
+    "secUnit": "Segundos",
+    "onlyNow": "Solo para esta fase. Se mantienen los ajustes.",
+    "adjustGuide": "Pausa y toca el tiempo para ajustar lo que queda. Guarda y pulsa Seguir."
+  },
+  "pt": {
+    "title": "Relógio de foco",
+    "focus": "Foco",
+    "rest": "Pausa",
+    "start": "Iniciar",
+    "pause": "Pausar",
+    "resume": "Retomar",
+    "paused": "Em pausa",
+    "finish": "Segure para encerrar",
+    "today": "Hoje",
+    "sounds": "Som ambiente",
+    "silent": "Silêncio",
+    "rain": "Chuva",
+    "cafe": "Café",
+    "sea": "Ondas",
+    "volume": "Volume",
+    "chime": "Aviso final",
+    "minutes": "Duração (min)",
+    "save": "Salvar",
+    "next": "A partir da próxima fase.",
+    "full": "Tela cheia",
+    "noFull": "Indisponível. Tente adicionar à tela inicial.",
+    "show": "Mostrar controles",
+    "done": "Fim da pausa",
+    "memory": "Não foi possível salvar.",
+    "warning": "Mantenha a página visível. Bloquear, silenciar ou trocar de app pode impedir o alerta.",
+    "guideText": "Gire o anel ou toque no tempo para ajustar. Toque para ver os controles. Pause e segure para encerrar. A pausa começa automaticamente. Só o tempo de foco é salvo neste dispositivo. Escolha um som para ouvir.",
+    "scaleGuide": "Uma volta verde vale 60 minutos. A barra laranja indica a fração restante da pausa.",
+    "remaining": "Tempo restante",
+    "minUnit": "Minutos",
+    "secUnit": "Segundos",
+    "onlyNow": "Somente nesta fase. As configurações não mudam.",
+    "adjustGuide": "Pause e toque nos números para mudar o tempo restante. Salve e toque em Retomar."
+  },
+  "fr": {
+    "title": "Minuteur de concentration",
+    "focus": "Concentration",
+    "rest": "Repos",
+    "start": "Démarrer",
+    "pause": "Pause",
+    "resume": "Reprendre",
+    "paused": "En pause",
+    "finish": "Maintenir pour finir",
+    "today": "Aujourd’hui",
+    "sounds": "Ambiance",
+    "silent": "Silence",
+    "rain": "Pluie",
+    "cafe": "Café",
+    "sea": "Vagues",
+    "volume": "Volume",
+    "chime": "Son de fin",
+    "minutes": "Durée (min)",
+    "save": "Enregistrer",
+    "next": "À partir de la prochaine phase.",
+    "full": "Plein écran",
+    "noFull": "Indisponible. Essayez d’ajouter à l’écran d’accueil.",
+    "show": "Afficher les commandes",
+    "done": "Fin du repos",
+    "memory": "Enregistrement impossible.",
+    "warning": "Gardez la page visible. Le verrouillage, le mode silencieux ou un changement d’appli peuvent couper le son.",
+    "guideText": "Tournez l’anneau ou touchez le temps pour le régler. Touchez pour afficher les commandes. Mettez en pause puis appuyez longuement pour finir. Le repos est automatique. Seul le temps de concentration est enregistré sur cet appareil. Choisissez un son pour l’écouter.",
+    "scaleGuide": "Un tour vert vaut 60 minutes. La barre orange montre la part de repos restante.",
+    "remaining": "Temps restant",
+    "minUnit": "Minutes",
+    "secUnit": "Secondes",
+    "onlyNow": "Cette phase seulement. Les réglages sont conservés.",
+    "adjustGuide": "Mettez en pause et touchez le compte à rebours pour le modifier. Enregistrez puis touchez Reprendre."
+  },
+  "de": {
+    "title": "Fokusuhr",
+    "focus": "Fokus",
+    "rest": "Pause",
+    "start": "Start",
+    "pause": "Pause",
+    "resume": "Weiter",
+    "paused": "Pausiert",
+    "finish": "Zum Beenden halten",
+    "today": "Heute",
+    "sounds": "Hintergrundton",
+    "silent": "Stille",
+    "rain": "Regen",
+    "cafe": "Café",
+    "sea": "Wellen",
+    "volume": "Lautstärke",
+    "chime": "Schlusston",
+    "minutes": "Dauer (Min.)",
+    "save": "Speichern",
+    "next": "Gilt ab dem nächsten Abschnitt.",
+    "full": "Vollbild",
+    "noFull": "Vollbild nicht verfügbar. Zum Startbildschirm hinzufügen.",
+    "show": "Steuerung anzeigen",
+    "done": "Pause beendet",
+    "memory": "Speichern nicht möglich.",
+    "warning": "Seite sichtbar lassen. Sperren, App-Wechsel oder Stummschalten kann den Ton unterbrechen.",
+    "guideText": "Ring drehen oder Zeit antippen zum Einstellen. Tippen zeigt die Steuerung. Pausieren und zum Beenden gedrückt halten. Pausen starten automatisch. Nur die Fokuszeit wird auf diesem Gerät gezählt. Ton zum Anhören auswählen.",
+    "scaleGuide": "Ein grüner Kreis entspricht 60 Minuten. Der orange Balken zeigt den verbleibenden Anteil der Pause.",
+    "remaining": "Restzeit",
+    "minUnit": "Minuten",
+    "secUnit": "Sekunden",
+    "onlyNow": "Nur für diesen Abschnitt. Die Einstellungen bleiben gleich.",
+    "adjustGuide": "Pausieren und auf die Zeit tippen, um die Restzeit zu ändern. Speichern und auf Weiter tippen."
+  },
+  "it": {
+    "title": "Timer concentrazione",
+    "focus": "Concentrazione",
+    "rest": "Pausa",
+    "start": "Avvia",
+    "pause": "Pausa",
+    "resume": "Riprendi",
+    "paused": "In pausa",
+    "finish": "Tieni premuto per finire",
+    "today": "Oggi",
+    "sounds": "Ambiente",
+    "silent": "Silenzio",
+    "rain": "Pioggia",
+    "cafe": "Caffè",
+    "sea": "Onde",
+    "volume": "Volume",
+    "chime": "Suono finale",
+    "minutes": "Durata (min)",
+    "save": "Salva",
+    "next": "Dalla prossima fase.",
+    "full": "Schermo intero",
+    "noFull": "Non disponibile. Prova ad aggiungere alla schermata Home.",
+    "show": "Mostra comandi",
+    "done": "Pausa finita",
+    "memory": "Salvataggio non riuscito.",
+    "warning": "Tieni la pagina visibile. Blocco, cambio app e silenzioso possono impedire l’avviso.",
+    "guideText": "Ruota l’anello o tocca il tempo per regolarlo. Tocca per i comandi. Metti in pausa e tieni premuto per finire. La pausa inizia da sola. Solo il tempo di concentrazione viene salvato sul dispositivo. Scegli un suono per ascoltarlo.",
+    "scaleGuide": "Un giro verde dura 60 minuti. La barra arancione mostra la frazione di pausa rimasta.",
+    "remaining": "Tempo rimasto",
+    "minUnit": "Minuti",
+    "secUnit": "Secondi",
+    "onlyNow": "Solo per questa fase. Le impostazioni restano invariate.",
+    "adjustGuide": "Metti in pausa e tocca le cifre per cambiare il tempo rimasto. Salva e premi Riprendi."
+  },
+  "ru": {
+    "title": "Таймер фокуса",
+    "focus": "Фокус",
+    "rest": "Отдых",
+    "start": "Старт",
+    "pause": "Пауза",
+    "resume": "Далее",
+    "paused": "Пауза",
+    "finish": "Удерживайте для завершения",
+    "today": "Сегодня",
+    "sounds": "Фоновые звуки",
+    "silent": "Тишина",
+    "rain": "Дождь",
+    "cafe": "Кафе",
+    "sea": "Волны",
+    "volume": "Громкость",
+    "chime": "Сигнал",
+    "minutes": "Время (мин)",
+    "save": "Сохранить",
+    "next": "Со следующего этапа.",
+    "full": "На весь экран",
+    "noFull": "Недоступно. Добавьте на главный экран.",
+    "show": "Показать кнопки",
+    "done": "Отдых окончен",
+    "memory": "Не удалось сохранить.",
+    "warning": "Не скрывайте страницу. Блокировка, смена приложения и беззвучный режим могут заглушить сигнал.",
+    "guideText": "Поверните кольцо или нажмите на время для настройки. Коснитесь экрана для показа кнопок. Поставьте на паузу и удерживайте для завершения. Отдых начнётся автоматически. На устройстве учитывается только время фокуса. Выберите звук для прослушивания.",
+    "scaleGuide": "Зелёный круг — 60 минут. Оранжевая полоса показывает оставшуюся долю отдыха.",
+    "remaining": "Осталось",
+    "minUnit": "Минуты",
+    "secUnit": "Секунды",
+    "onlyNow": "Только этот этап. Настройки не изменятся.",
+    "adjustGuide": "Нажмите на цифры во время паузы, чтобы изменить оставшееся время. Сохраните и нажмите «Далее»."
+  },
+  "tr": {
+    "title": "Odak saati",
+    "focus": "Odak",
+    "rest": "Mola",
+    "start": "Başlat",
+    "pause": "Duraklat",
+    "resume": "Sürdür",
+    "paused": "Durdu",
+    "finish": "Bitirmek için basılı tut",
+    "today": "Bugün",
+    "sounds": "Ortam sesi",
+    "silent": "Sessiz",
+    "rain": "Yağmur",
+    "cafe": "Kafe",
+    "sea": "Dalga",
+    "volume": "Ses düzeyi",
+    "chime": "Bitiş sesi",
+    "minutes": "Süre (dk)",
+    "save": "Kaydet",
+    "next": "Sonraki aşamadan itibaren geçerli.",
+    "full": "Tam ekran",
+    "noFull": "Kullanılamıyor. Ana ekrana eklemeyi deneyin.",
+    "show": "Kontrolleri göster",
+    "done": "Mola bitti",
+    "memory": "Kaydedilemedi.",
+    "warning": "Sayfayı açık tutun. Kilit, sessiz mod veya uygulama değişikliği sesi kesebilir.",
+    "guideText": "Halkayı çevirin veya süreye dokunun. Kontroller için dokunun. Duraklatıp basılı tutarak bitirin. Mola otomatik başlar. Cihazda yalnızca odak süresi tutulur. Dinlemek için ses seçin.",
+    "scaleGuide": "Yeşil halka 60 dakikadır. Turuncu çubuk molanın kalan oranını gösterir.",
+    "remaining": "Kalan süre",
+    "minUnit": "Dakika",
+    "secUnit": "Saniye",
+    "onlyNow": "Yalnızca bu aşama değişir. Ayarlarınız korunur.",
+    "adjustGuide": "Duraklatıp süreye dokunarak kalan zamanı ayarlayın. Kaydedip Sürdür’e basın."
+  },
+  "ar": {
+    "title": "ساعة التركيز",
+    "focus": "تركيز",
+    "rest": "استراحة",
+    "start": "ابدأ",
+    "pause": "إيقاف مؤقت",
+    "resume": "متابعة",
+    "paused": "متوقف",
+    "finish": "اضغط مطولًا للإنهاء",
+    "today": "اليوم",
+    "sounds": "صوت الخلفية",
+    "silent": "صمت",
+    "rain": "مطر",
+    "cafe": "مقهى",
+    "sea": "أمواج",
+    "volume": "مستوى الصوت",
+    "chime": "نغمة النهاية",
+    "minutes": "المدة (دقائق)",
+    "save": "حفظ",
+    "next": "بدءًا من المرحلة التالية.",
+    "full": "ملء الشاشة",
+    "noFull": "غير متاح. حاول الإضافة إلى الشاشة الرئيسية.",
+    "show": "عرض الأزرار",
+    "done": "انتهت الاستراحة",
+    "memory": "تعذر الحفظ.",
+    "warning": "أبقِ الصفحة ظاهرة. قد يؤدي القفل أو تبديل التطبيق أو كتم الصوت إلى تعطيل التنبيه.",
+    "guideText": "أدر الحلقة أو المس الوقت لضبطه. المس الشاشة لإظهار الأزرار. أوقف مؤقتًا ثم اضغط مطولًا للإنهاء. تبدأ الاستراحة تلقائيًا. يُحفظ وقت التركيز فقط على الجهاز. اختر صوتًا لتجربته.",
+    "scaleGuide": "الدائرة الخضراء تمثل ٦٠ دقيقة. يوضح الشريط البرتقالي النسبة المتبقية من الاستراحة.",
+    "remaining": "الوقت المتبقي",
+    "minUnit": "دقائق",
+    "secUnit": "ثوانٍ",
+    "onlyNow": "لهذه المرحلة فقط. تبقى الإعدادات كما هي.",
+    "adjustGuide": "أوقف مؤقتًا والمس الأرقام لتعديل الوقت المتبقي. احفظ ثم اضغط على متابعة."
+  },
+  "hi": {
+    "title": "एकाग्रता घड़ी",
+    "focus": "एकाग्रता",
+    "rest": "विश्राम",
+    "start": "शुरू करें",
+    "pause": "रोकें",
+    "resume": "जारी रखें",
+    "paused": "रुका हुआ",
+    "finish": "समाप्ति के लिए दबाए रखें",
+    "today": "आज",
+    "sounds": "परिवेश ध्वनि",
+    "silent": "शांत",
+    "rain": "बारिश",
+    "cafe": "कैफ़े",
+    "sea": "लहरें",
+    "volume": "आवाज़",
+    "chime": "समाप्ति ध्वनि",
+    "minutes": "अवधि (मिनट)",
+    "save": "सहेजें",
+    "next": "अगले चरण से लागू होगा।",
+    "full": "पूरी स्क्रीन",
+    "noFull": "उपलब्ध नहीं। होम स्क्रीन पर जोड़ें।",
+    "show": "नियंत्रण दिखाएँ",
+    "done": "विश्राम पूरा",
+    "memory": "सहेजा नहीं जा सका।",
+    "warning": "पेज खुला रखें। लॉक, ऐप बदलने या म्यूट करने पर सूचना सुनाई नहीं दे सकती।",
+    "guideText": "समय बदलने के लिए घेरा घुमाएँ या समय छुएँ। नियंत्रण देखने के लिए टैप करें। रोककर दबाए रखने से सत्र समाप्त होगा। विश्राम अपने आप शुरू होगा। सिर्फ़ एकाग्रता का समय डिवाइस पर दर्ज होता है। सुनने के लिए ध्वनि चुनें।",
+    "scaleGuide": "हरा घेरा 60 मिनट का है। नारंगी पट्टी विश्राम का बचा हुआ हिस्सा दिखाती है।",
+    "remaining": "शेष समय",
+    "minUnit": "मिनट",
+    "secUnit": "सेकंड",
+    "onlyNow": "सिर्फ़ इस चरण के लिए। सेटिंग नहीं बदलेगी।",
+    "adjustGuide": "रोककर अंकों पर टैप करें और शेष समय बदलें। सहेजने के बाद जारी रखें दबाएँ।"
+  },
+  "bn": {
+    "title": "মনোযোগ ঘড়ি",
+    "focus": "মনোযোগ",
+    "rest": "বিরতি",
+    "start": "শুরু",
+    "pause": "থামুন",
+    "resume": "চালান",
+    "paused": "স্থগিত",
+    "finish": "শেষ করতে চেপে ধরুন",
+    "today": "আজ",
+    "sounds": "পটভূমির শব্দ",
+    "silent": "নীরব",
+    "rain": "বৃষ্টি",
+    "cafe": "ক্যাফে",
+    "sea": "ঢেউ",
+    "volume": "আওয়াজ",
+    "chime": "শেষের সংকেত",
+    "minutes": "সময় (মিনিট)",
+    "save": "সংরক্ষণ",
+    "next": "পরের ধাপ থেকে কার্যকর।",
+    "full": "পূর্ণ পর্দা",
+    "noFull": "সম্ভব নয়। হোম স্ক্রিনে যোগ করুন।",
+    "show": "বোতাম দেখান",
+    "done": "বিরতি শেষ",
+    "memory": "সংরক্ষণ করা যায়নি।",
+    "warning": "পাতা খোলা রাখুন। লক, অ্যাপ বদল বা নীরব মোডে সংকেত শোনা নাও যেতে পারে।",
+    "guideText": "সময় বদলাতে বৃত্ত ঘোরান বা সময়ে চাপুন। বোতাম দেখতে পর্দায় চাপুন। থামিয়ে চেপে রাখলে শেষ হবে। বিরতি নিজে থেকে শুরু হয়। শুধু মনোযোগের সময় এই ডিভাইসে জমা হয়। শুনতে শব্দ বেছে নিন।",
+    "scaleGuide": "সবুজ বৃত্ত ৬০ মিনিট। কমলা দাগটি বিরতির অবশিষ্ট অংশ দেখায়।",
+    "remaining": "বাকি সময়",
+    "minUnit": "মিনিট",
+    "secUnit": "সেকেন্ড",
+    "onlyNow": "শুধু এই ধাপের জন্য। সেটিং বদলাবে না।",
+    "adjustGuide": "থামিয়ে সংখ্যায় চাপ দিয়ে বাকি সময় বদলান। সংরক্ষণ করে চালান চাপুন।"
+  },
+  "id": {
+    "title": "Jam Fokus",
+    "focus": "Fokus",
+    "rest": "Istirahat",
+    "start": "Mulai",
+    "pause": "Jeda",
+    "resume": "Lanjut",
+    "paused": "Dijeda",
+    "finish": "Tahan untuk selesai",
+    "today": "Hari ini",
+    "sounds": "Suara latar",
+    "silent": "Hening",
+    "rain": "Hujan",
+    "cafe": "Kafe",
+    "sea": "Ombak",
+    "volume": "Volume",
+    "chime": "Nada akhir",
+    "minutes": "Durasi (menit)",
+    "save": "Simpan",
+    "next": "Mulai tahap berikutnya.",
+    "full": "Layar penuh",
+    "noFull": "Tidak tersedia. Coba tambahkan ke layar utama.",
+    "show": "Tampilkan kontrol",
+    "done": "Istirahat selesai",
+    "memory": "Gagal menyimpan.",
+    "warning": "Biarkan laman terlihat. Kunci layar, berganti aplikasi, atau mode senyap bisa membisukan nada.",
+    "guideText": "Putar cincin atau ketuk waktu untuk mengatur. Ketuk untuk melihat kontrol. Jeda dan tahan untuk selesai. Istirahat otomatis. Hanya waktu fokus yang tercatat di perangkat ini. Pilih suara untuk mendengar contoh.",
+    "scaleGuide": "Satu putaran hijau berarti 60 menit. Batang jingga menunjukkan porsi istirahat yang tersisa.",
+    "remaining": "Sisa waktu",
+    "minUnit": "Menit",
+    "secUnit": "Detik",
+    "onlyNow": "Hanya tahap ini. Pengaturan tetap sama.",
+    "adjustGuide": "Jeda dan ketuk angka untuk mengubah sisa waktu. Simpan lalu tekan Lanjut."
+  },
+  "vi": {
+    "title": "Đồng hồ tập trung",
+    "focus": "Tập trung",
+    "rest": "Nghỉ",
+    "start": "Bắt đầu",
+    "pause": "Tạm dừng",
+    "resume": "Tiếp tục",
+    "paused": "Đã dừng",
+    "finish": "Giữ để kết thúc",
+    "today": "Hôm nay",
+    "sounds": "Âm nền",
+    "silent": "Yên tĩnh",
+    "rain": "Mưa",
+    "cafe": "Quán cà phê",
+    "sea": "Sóng biển",
+    "volume": "Âm lượng",
+    "chime": "Chuông báo",
+    "minutes": "Thời gian (phút)",
+    "save": "Lưu",
+    "next": "Áp dụng từ giai đoạn sau.",
+    "full": "Toàn màn hình",
+    "noFull": "Không khả dụng. Thử thêm vào màn hình chính.",
+    "show": "Hiện nút điều khiển",
+    "done": "Hết giờ nghỉ",
+    "memory": "Không thể lưu.",
+    "warning": "Giữ trang hiển thị. Khóa máy, chuyển ứng dụng hoặc tắt tiếng có thể làm mất âm báo.",
+    "guideText": "Xoay vòng hoặc chạm thời gian để chỉnh. Chạm để hiện nút. Tạm dừng rồi nhấn giữ để kết thúc. Giờ nghỉ tự bắt đầu. Chỉ lưu thời gian tập trung trên thiết bị này. Chọn âm để nghe thử.",
+    "scaleGuide": "Một vòng xanh là 60 phút. Thanh màu cam cho biết tỷ lệ thời gian nghỉ còn lại.",
+    "remaining": "Thời gian còn lại",
+    "minUnit": "Phút",
+    "secUnit": "Giây",
+    "onlyNow": "Chỉ đổi giai đoạn này. Giữ nguyên cài đặt.",
+    "adjustGuide": "Tạm dừng rồi chạm vào số để chỉnh thời gian còn lại. Lưu rồi chọn Tiếp tục."
+  },
+  "th": {
+    "title": "นาฬิกาสมาธิ",
+    "focus": "ตั้งสมาธิ",
+    "rest": "พัก",
+    "start": "เริ่ม",
+    "pause": "หยุดชั่วคราว",
+    "resume": "ทำต่อ",
+    "paused": "หยุดอยู่",
+    "finish": "กดค้างเพื่อจบ",
+    "today": "วันนี้",
+    "sounds": "เสียงพื้นหลัง",
+    "silent": "เงียบ",
+    "rain": "ฝน",
+    "cafe": "คาเฟ่",
+    "sea": "คลื่น",
+    "volume": "ระดับเสียง",
+    "chime": "เสียงเตือน",
+    "minutes": "เวลา (นาที)",
+    "save": "บันทึก",
+    "next": "เริ่มใช้ในช่วงถัดไป",
+    "full": "เต็มจอ",
+    "noFull": "ไม่รองรับ ลองเพิ่มไปที่หน้าจอโฮม",
+    "show": "แสดงปุ่ม",
+    "done": "หมดเวลาพัก",
+    "memory": "บันทึกไม่ได้",
+    "warning": "เปิดหน้าไว้ การล็อกจอ สลับแอป หรือปิดเสียงอาจทำให้ไม่ได้ยินเสียงเตือน",
+    "guideText": "หมุนวงแหวนหรือแตะเวลาเพื่อตั้งค่า แตะเพื่อแสดงปุ่ม หยุดชั่วคราวแล้วกดค้างเพื่อจบ เริ่มพักอัตโนมัติ บันทึกเฉพาะเวลาสมาธิในเครื่องนี้ เลือกเสียงเพื่อฟังตัวอย่าง",
+    "scaleGuide": "วงสีเขียวหนึ่งรอบคือ 60 นาที แถบสีส้มแสดงสัดส่วนเวลาพักที่เหลือ",
+    "remaining": "เวลาที่เหลือ",
+    "minUnit": "นาที",
+    "secUnit": "วินาที",
+    "onlyNow": "เปลี่ยนเฉพาะช่วงนี้ การตั้งค่ายังคงเดิม",
+    "adjustGuide": "หยุดชั่วคราวแล้วแตะตัวเลขเพื่อปรับเวลาที่เหลือ บันทึกแล้วแตะทำต่อ"
+  }
+};
+for(const [lang,labels] of Object.entries(clockLabels))Object.assign(messages[lang],labels);
+</script>
+<script>
+'use strict';
+
+// A running segment is settled exactly once, on pause or at its deadline.
+// Only today's intersecting portion of a focus segment counts.
+const minute = 60000;
+const limit = 60;
+const hour = limit * minute;
+function midnight(now) {
+  return new Date(now).setHours(0,0,0,0);
+}
+function remaining(s, now) {
+  return s.left - (s.start == null ? 0 : Math.max(0,now - s.start));
+}
+// Six degrees per minute for focus. A break always starts with a full bar.
+function progress(s, ms) {
+  const bar = s.phase === 'rest';
+  const span = bar ? s.length : hour;
+  return {bar, until: ms, fraction: Math.min(1, Math.max(0, ms / span))};
+}
+function accumulated(s, now) {
+  const day = midnight(now);
+  let total = s.day === day ? s.total : 0;
+  if (s.phase === 'focus' && s.start != null)
+    total += Math.max(0,Math.min(now,s.start+s.left)-Math.max(day,s.start));
+  return total;
+}
+function ready(s) {
+  s.phase = 'focus';
+  s.start = null;
+  s.paused = false;
+  s.left = s.length = s.focus * minute;
+}
+function settle(s,now) {
+  s.total = accumulated(s,now);
+  s.day = midnight(now);
+  s.left = Math.max(0, remaining(s,now));
+  s.start = null;
+}
+function available(s) {
+  return hour - (s.length - s.left);
+}
+function adjustRemaining(s, minutes, seconds) {
+  if (!s.paused || s.start !== null ||
+      !Number.isInteger(minutes) || minutes<0 || minutes>limit ||
+      !Number.isInteger(seconds) || seconds<0 || seconds>59) return false;
+  const value = minutes*minute + seconds*1000;
+  if (!value || value>Math.ceil(available(s)/1000)*1000) return false;
+  // A pause already credited all elapsed focus time. Only the unspent
+  // portion changes. Saving the displayed value keeps subsecond precision.
+  if (value !== Math.ceil(s.left/1000)*1000) {
+    const next = Math.min(value,available(s));
+    s.length = s.length - s.left + next;
+    s.left = next;
+  }
+  return true;
+}
+function advance(s,now) {
+  if (s.start == null || remaining(s,now)>0) return false;
+  const next = s.start+s.left;
+  settle(s,now);
+  if (s.phase==='focus' && now < next+s.rest*minute) {
+    s.phase = 'rest';
+    s.start = next;
+    s.left = s.length = s.rest*minute;
+  } else ready(s);
+  return true;
+}
+function validMinutes(v) { return Number.isInteger(v) && v>=1 && v<=limit; }
+const soundNames = ['silent','rain','cafe','sea'];
+function loadState(raw) {
+  try {
+    const s=JSON.parse(raw);
+    // Keep preview users' preferences and earned time when migrating older timers.
+    if (s && Number.isInteger(s.focus) && Number.isInteger(s.rest)) {
+      s.focus=Math.min(s.focus,limit);
+      s.rest=Math.min(s.rest,limit);
+    }
+    if (s && validMinutes(s.focus) && validMinutes(s.rest) &&
+        ['focus','rest'].includes(s.phase) && soundNames.includes(s.sound) &&
+        [s.total,s.day,s.left,s.length,s.volume].every(Number.isFinite) &&
+        s.total>=0 && s.volume>=1 && s.volume<=100 && Number.isSafeInteger(s.length) &&
+        s.left>0 && s.left<=s.length &&
+        (s.start===null || Number.isFinite(s.start))) {
+      if (s.length>hour) {
+        const budget=available(s);
+        if (budget<=0) ready(s);
+        else { s.length=hour; s.left=budget; }
+      }
+      return s;
+    }
+  } catch {}
+  const s={focus:25,rest:5,total:0,day:0,sound:'silent',volume:35,chime:true};
+  ready(s);
+  return s;
+}
+
+const el = id => document.getElementById(id);
+const main=document.querySelector('main');
+const storageKey = 'focus-clock.language';
+const key = 'focus-clock.session';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+let raw, choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try {
+  choice ||= matchLanguage(localStorage.getItem('archive:focus-clock:v003:' + storageKey));
+  raw=localStorage.getItem('archive:focus-clock:v003:' + key);
+} catch {}
+let state=loadState(raw), t, manifestURL, noticeTimeout, hideTimeout, tickTimeout, drag;
+let progressAnimation, animationKey;
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
+for (const sound of soundNames) {
+  const b=document.createElement('button');
+  b.dataset.text=sound;
+  b.onclick=()=>chooseSound(sound);
+  el('choices').append(b);
+}
+
+function translate() {
+  const code = choice || detectLanguage(navigator.languages, navigator.language);
+  t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  document.title=t.title;
+  document.querySelector('meta[name=apple-mobile-web-app-title]').content=t.title;
+  const link=document.querySelector('link[rel=manifest]');
+  if(link && URL.createObjectURL){
+    const root=new URL('./',location.href).toString();
+    const manifest={name:t.title,short_name:t.title,lang:code,dir:document.documentElement.dir,
+      id:root,start_url:root,scope:root,display:'standalone',background_color:'#000000',theme_color:'#000000',
+      icons:[192,512].map(n=>({src:root+'icons/app-'+n+'.png',sizes:n+'x'+n,type:'image/png'}))};
+    if(manifestURL) URL.revokeObjectURL(manifestURL);
+    manifestURL=URL.createObjectURL(new Blob([JSON.stringify(manifest)],{type:'application/manifest+json'}));
+    link.setAttribute('href',manifestURL);
+  }
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
+  for (const node of document.querySelectorAll('[data-label]')) node.setAttribute('aria-label',t[node.dataset.label]);
+  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  paint();
+}
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:focus-clock:v003:' + storageKey, choice);
+    else localStorage.removeItem('archive:focus-clock:v003:' + storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null,'',url);
+  }
+  translate();
+};
+window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
+function save(){
+  try {localStorage.setItem('archive:focus-clock:v003:' + key, JSON.stringify(state));}
+  catch {notice(t.memory);}
+}
+function notice(message){
+  clearTimeout(noticeTimeout);
+  el('notice').textContent=message;
+  el('notice').hidden=false;
+  noticeTimeout=setTimeout(()=>el('notice').hidden=true,3800);
+}
+function duration(ms){
+  const m=Math.floor(ms/minute), lang=document.documentElement.lang;
+  const unit=(n,unit)=>new Intl.NumberFormat(lang,{style:'unit',unit,unitDisplay:'short'}).format(n);
+  try {return [m>=60?unit(Math.floor(m/60),'hour'):'',m<60||m%60?unit(m%60,'minute'):''].filter(Boolean).join(' ');}
+  catch {return Math.floor(m/60)+':'+String(m%60).padStart(2,'0');}
+}
+function setText(id,value){
+  if(el(id).textContent!==value) el(id).textContent=value;
+}
+function clockText(seconds){
+  const two=n=>String(n).padStart(2,'0');
+  return two(Math.floor(seconds/60))+':'+two(seconds%60);
+}
+function phaseLabel(){
+  const seconds = Math.floor(state.length/1000);
+  if (seconds % 60) return t[state.phase]+' · '+clockText(seconds);
+  const minutes = seconds/60;
+  const lang = document.documentElement.lang;
+  let label = String(minutes);
+  if (lang === 'zh-TW' || lang === 'zh-CN') label += ' 分';
+  else {
+    try {
+      label = new Intl.NumberFormat(lang,{style:'unit',unit:'minute',unitDisplay:'short'}).format(minutes);
+    } catch { label += ' min'; }
+  }
+  return t[state.phase]+' · '+label;
+}
+function paintProgress(ms) {
+  const {bar,until,fraction}=progress(state,ms);
+  const target=el(bar?'fill':'arc');
+  const property=bar?'width':'strokeDasharray';
+  const value=bar ? fraction*100+'%' : fraction*100+' 100';
+  const key=[state.phase,state.length,state.start,state.left].join('/');
+  // The animation timeline can pause during sleep even while wall time advances.
+  const drift = progressAnimation &&
+    Math.abs(progressAnimation.effect.getTiming().duration-progressAnimation.currentTime-until);
+  if(animationKey!==key || document.hidden || drift>250){
+    progressAnimation?.cancel();
+    progressAnimation=null;
+    animationKey=key;
+  }
+  if (bar) target.style.width=value;
+  else if (fraction===1) target.removeAttribute('stroke-dasharray');
+  else target.setAttribute('stroke-dasharray',value);
+
+  // Animation stops at the next phase change. The numeric
+  // clock remains authoritative when the browser throttles background work.
+  if(!progressAnimation && !document.hidden && state.start!==null && until>0 &&
+      target.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    progressAnimation=target.animate(
+      [{[property]:value},{[property]:bar?'0%':'0 100'}],
+      {duration:until,fill:'forwards',easing:'linear'});
+  }
+}
+function readout(now) {
+  const ms=Math.max(0,remaining(state,now)), secs=Math.ceil(ms/1000);
+  setText('time',clockText(secs));
+  paintProgress(ms);
+  setText('amount',duration(accumulated(state,now)));
+}
+function paint(){
+  const running=state.start!==null, active=running||state.paused;
+  main.classList.toggle('rest',state.phase==='rest');
+  el('ring').hidden=state.phase==='rest';
+  el('bar').hidden=state.phase!=='rest';
+  el('paused').hidden=!state.paused;
+  main.classList.toggle('running',running);
+  el('finish').hidden=!state.paused;
+  el('digits').disabled=running;
+  el('digits').setAttribute('aria-label',state.paused?t.remaining:running?t[state.phase]:t.minutes);
+  el('editHint').hidden=running;
+  el('ring').tabIndex=active?-1:0;
+  el('ring').setAttribute('aria-disabled',String(active));
+  el('ring').setAttribute('aria-valuenow',state.focus);
+  el('play').toggleAttribute('hidden',running);
+  el('pause').toggleAttribute('hidden',!running);
+  setText('action',t[running?'pause':state.paused?'resume':'start']);
+  setText('phase',phaseLabel());
+  setText('soundLabel',t[state.sound]);
+  setText('preset',state.focus+' / '+state.rest);
+  el('rhythm').setAttribute('aria-label',t.minutes+' '+el('preset').textContent);
+  el('sounds').setAttribute('aria-label',t.sounds+' · '+t[state.sound]);
+  el('volume').value=state.volume;
+  el('chime').checked=state.chime;
+  for(const b of el('choices').children)b.setAttribute('aria-pressed',b.dataset.text===state.sound);
+  readout(Date.now());
+}
+function quiet(on){
+  main.classList.toggle('quiet',on);
+  el('reveal').hidden=!on;
+  if(on && document.activeElement!==document.body) document.activeElement.blur();
+}
+function reveal(){
+  quiet(false);
+  clearTimeout(hideTimeout);
+  if(state.start!==null) hideTimeout=setTimeout(()=>{
+    if(!document.querySelector('dialog[open]') && state.start!==null) quiet(true);
+  },4500);
+}
+el('reveal').onclick=reveal;
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.key==='Escape')return;
+  if(main.classList.contains('quiet')){
+    reveal();e.preventDefault();el('mainAction').focus();
+  } else if(state.start!==null) reveal();
+});
+main.addEventListener('pointerdown',()=>{if(!main.classList.contains('quiet')) reveal();});
+for(const d of document.querySelectorAll('dialog')){
+  d.addEventListener('close',()=>{reveal();ambient();});
+  d.addEventListener('click',e=>{
+    if(e.target.hasAttribute('data-close'))d.close();
+  });
+}
+let shareTimeout;
+const shareURL = 'https://peterkuo.github.io/focus-clock/';
+function setShareStatus(key, suffix = '') {
+  clearTimeout(shareTimeout);
+  const status = el('shareStatus');
+  if (!key) { delete status.dataset.text; status.textContent = ''; return; }
+  if (suffix) {
+    delete status.dataset.text;
+    status.textContent = t[key] + suffix;
+  } else {
+    status.dataset.text = key;
+    status.textContent = t[key];
+    shareTimeout = setTimeout(() => setShareStatus(''), 3800);
+  }
+}
+el('shareApp').onclick = async () => {
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: t.title, url: shareURL });
+      return;
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+    }
+  }
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(shareURL);
+      setShareStatus('shareCopied');
+      return;
+    }
+  } catch {}
+  try {
+    const box = document.createElement('textarea');
+    box.value = shareURL;
+    box.setAttribute('readonly', '');
+    box.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+    dialog.append(box);
+    box.select();
+    const ok = document.execCommand('copy');
+    box.remove();
+    if (ok) { setShareStatus('shareCopied'); return; }
+  } catch {}
+  setShareStatus('shareFailed', ' ' + shareURL);
+};
+dialog.addEventListener('close', () => setShareStatus(''));
+el('help').onclick=()=>dialog.showModal();
+el('rhythm').onclick=()=>{
+  if(drag)return;
+  el('work').value=state.focus;
+  el('rest').value=state.rest;
+  el('next').hidden=state.start===null&&!state.paused;
+  el('settings').showModal();
+};
+const leftMin=el('leftMin'),leftSec=el('leftSec');
+el('digits').onclick=()=>{
+  if(drag || state.start!==null)return;
+  if(!state.paused){el('rhythm').click();return;}
+  [leftMin.value,leftSec.value]=clockText(Math.ceil(state.left/1000)).split(':');
+  const maxSeconds=Math.ceil(available(state)/1000);
+  leftMin.max=Math.floor(maxSeconds/60);
+  el('allowed').textContent='00:01 – '+clockText(maxSeconds);
+  leftSec.setCustomValidity('');
+  el('adjust').showModal();
+};
+el('editRemaining').oninput=()=>{
+  const secs=leftMin.valueAsNumber*60+leftSec.valueAsNumber;
+  leftSec.setCustomValidity(secs===0 || secs>Math.ceil(available(state)/1000) ? el('allowed').textContent : '');
+};
+el('editRemaining').onsubmit=e=>{
+  e.preventDefault();
+  if(!adjustRemaining(state,leftMin.valueAsNumber,leftSec.valueAsNumber))return;
+  save();paint();el('adjust').close();
+};
+function fitKeyboard(){
+  const sheet=document.querySelector('#settings[open],#adjust[open]');
+  if(!sheet || !window.visualViewport)return;
+  const {height,offsetTop}=window.visualViewport;
+  sheet.style.setProperty('--available',Math.max(110,height-24)+'px');
+  sheet.style.top=(offsetTop*2+height-innerHeight)+'px';
+  if(sheet.contains(document.activeElement))
+    document.activeElement.scrollIntoView({block:'nearest'});
+}
+window.visualViewport?.addEventListener('resize',fitKeyboard);
+window.visualViewport?.addEventListener('scroll',fitKeyboard);
+for (const sheet of [el('settings'),el('adjust')])
+  sheet.addEventListener('close',()=>sheet.removeAttribute('style'));
+el('edit').onsubmit=e=>{
+  e.preventDefault();
+  if(!validMinutes(el('work').valueAsNumber)||!validMinutes(el('rest').valueAsNumber))return;
+  state.focus=el('work').valueAsNumber;
+  state.rest=el('rest').valueAsNumber;
+  if(state.start===null&&!state.paused) ready(state);
+  save();paint();el('settings').close();
+};
+function turn(value){
+  state.focus=Math.min(limit,Math.max(1,value));
+  ready(state);paint();
+}
+const ring=el('ring');
+ring.onkeydown=e=>{
+  if(state.start!==null||state.paused)return;
+  const delta={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,Home:-limit,End:limit}[e.key];
+  if(delta){e.preventDefault();turn(state.focus+delta);save();}
+};
+function angle(e){
+  const r=ring.getBoundingClientRect();
+  return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2);
+}
+ring.onpointerdown=e=>{
+  if(state.start!==null||state.paused||drag||e.button!==0||!e.isPrimary)return;
+  const r=ring.getBoundingClientRect();
+  if(Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)>r.width/2)return;
+  ring.setPointerCapture(e.pointerId);
+  drag={id:e.pointerId,angle:angle(e),value:state.focus,original:state.focus};
+};
+ring.onpointermove=e=>{
+  if(drag?.id!==e.pointerId)return;
+  const a=angle(e), delta=a-drag.angle;
+  drag.angle=a;
+  drag.value=Math.max(1,Math.min(limit,drag.value+Math.atan2(Math.sin(delta),Math.cos(delta))*30/Math.PI));
+  if(Math.round(drag.value)!==state.focus)turn(Math.round(drag.value));
+};
+ring.onlostpointercapture=ring.onpointercancel=ring.onpointerup=e=>{
+  if(drag?.id!==e.pointerId)return;
+  if(e.type==='pointercancel')turn(drag.original);
+  drag=null;save();
+};
+let wake,requesting=false;
+async function screenOn(){
+  if(state.start===null||document.hidden){wake?.release().catch(()=>{});wake=null;return;}
+  if(wake||requesting||!navigator.wakeLock)return;
+  requesting=true;
+  try {
+    const lock=await navigator.wakeLock.request('screen');
+    wake=lock;
+    lock.onrelease=()=>{if(wake===lock)wake=null;};
+    if(document.hidden||state.start===null)await lock.release();
+  } catch {notice(t.warning);}
+  finally{requesting=false;}
+}
+el('full').onclick=async()=>{
+  try{
+    if(document.fullscreenElement)await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {notice(t.noFull);}
+};
+document.addEventListener('fullscreenchange',()=>el('full').setAttribute('aria-pressed',Boolean(document.fullscreenElement)));
+function changed(){
+  save();paint();reveal();screenOn();ambient();
+}
+function tick(){
+  clearTimeout(tickTimeout);
+  const now=Date.now();
+  if(advance(state,now)){
+    changed();
+    if(state.chime&&!document.hidden)bell();
+    if(state.start===null)notice(t.done);
+  }else readout(now);
+  const delay=state.start===null?minute-now%minute:
+    (remaining(state,now)%1000||1000);
+  tickTimeout=setTimeout(tick,delay+5);
+}
+el('mainAction').onclick=()=>{
+  if(drag)return;
+  el('notice').hidden=true;
+  const now=Date.now();
+  if(advance(state,now)){changed();tick();return;}
+  if(state.start!==null){
+    settle(state,now);state.paused=true;
+  }else{
+    if(state.sound!=='silent'||state.chime)enableAudio();
+    state.start=now;state.paused=false;
+    notice(t.warning);
+  }
+  changed();tick();
+};
+let held;
+const finish=el('finish');
+function cancelHold(){clearTimeout(held);held=null;finish.classList.remove('hold');}
+function beginHold(){
+  if(held||!state.paused)return;
+  finish.classList.add('hold');
+  held=setTimeout(()=>{
+    cancelHold();if(!state.paused)return;
+    ready(state);changed();tick();
+  },1200);
+}
+finish.onpointerdown=e=>{if(e.button===0){finish.setPointerCapture(e.pointerId);beginHold();}};
+finish.oncontextmenu=e=>e.preventDefault();
+finish.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();beginHold();}};
+finish.onpointerup=finish.onpointercancel=finish.onlostpointercapture=finish.onblur=finish.onkeyup=cancelHold;
+window.addEventListener('blur',cancelHold);
+document.addEventListener('visibilitychange',()=>{tick();screenOn();});
+window.addEventListener('storage',e=>{
+  if(e.key===key && e.newValue){
+    if(el('adjust').open)el('adjust').close();
+    drag=null;cancelHold();state=loadState(e.newValue);paint();reveal();screenOn();ambient();tick();
+  }
+});
+
+// Offline soundscapes. Loop one generated buffer instead of continuously
+// scheduling samples on the main thread. No silent keep-alive source.
+let audio, gain, playing, previewTimeout;
+const buffers=new Map();
+function enableAudio(){
+  try{
+    if(!audio){
+      audio=new (window.AudioContext||window.webkitAudioContext)();
+      gain=audio.createGain();gain.gain.value=state.volume/100;
+      gain.connect(audio.destination);
+    }
+    audio.resume().catch(()=>notice(t.warning));
+  }catch{notice(t.warning);}
+}
+function bell(){
+  if(!audio)return;
+  for(const [index,hz] of [659,988].entries()){
+    const start=audio.currentTime+index*.23;
+    const osc=audio.createOscillator(), g=audio.createGain();
+    osc.frequency.value=hz;
+    g.gain.setValueAtTime(0,start);
+    g.gain.linearRampToValueAtTime(.4,start+.02);
+    g.gain.exponentialRampToValueAtTime(.0001,start+1.7);
+    osc.connect(g).connect(gain);osc.start(start);osc.stop(start+1.8);
+  }
+}
+function soundBuffer(kind){
+  if(buffers.has(kind))return buffers.get(kind);
+  const rate=24000, size=rate*16;
+  const buffer=audio.createBuffer(2,size,rate);
+  for(let ch=0;ch<2;ch++){
+    const out=buffer.getChannelData(ch);
+    let low=0,mid=0,high=0;
+    for(let i=0;i<size;i++){
+      const noise=Math.random()*2-1;
+      low+=.025*(noise-low);mid+=.14*(noise-mid);high+=.63*(noise-high);
+      if(kind==='sea'){
+        const a=i/size*2*Math.PI;
+        const wave=.56+.29*Math.sin(2*a)+.12*Math.cos(3*a+ch*.4);
+        out[i]=(low*1.8+mid*.28+high*wave*.16)*wave;
+      }else if(kind==='rain')out[i]=.63*low+.37*mid+.11*high;
+      else out[i]=low*.8+mid*.12;
+    }
+    // Resonant droplets, or cup clinks over overlapping, wordless voices.
+    function tone(at,hz,duration,level,voice=false){
+      const f=hz*2*Math.PI/rate;
+      for(let j=0;j<rate*duration;j++){
+        const t=j/(rate*duration);
+        const envelope=voice?Math.sin(t*Math.PI)**2:Math.min(1,t*35)*Math.exp(-6*t);
+        const phase=f*j*(1+.045*t);
+        out[(at+j)%size]+=level*envelope*(Math.sin(phase)+(voice ? .44*Math.sin(phase*3):0));
+      }
+    }
+    if(kind==='rain'){
+      for(let i=0;i<540;i++)tone(Math.floor(Math.random()*size),650+Math.random()*2400,.055,.07*Math.random());
+    }
+    if(kind==='cafe'){
+      for(let i=0;i<56;i++){
+        const at=Math.floor(Math.random()*size), hz=105+Math.random()*142;
+        for(let j=0;j<5;j++)tone(at+j*5200,hz*(.95+Math.random()*.14),.28,.036*Math.random(),true);
+      }
+      for(const at of [1.4,1.52,6.2,10.3,10.6,14.1]){
+        tone(Math.round(at*rate),1650+ch*5,.32,.053);
+        tone(Math.round(at*rate),2790+ch*7,.2,.026);
+      }
+    }
+    for(let i=0;i<240;i++){
+      out[i]*=i/240;out[size-i-1]*=i/240;
+    }
+  }
+  buffers.set(kind,buffer);
+  return buffer;
+}
+function ambient(preview=false){
+  clearTimeout(previewTimeout);
+  const kind=state.sound;
+  if(!audio)return;
+  const play=(preview||state.start!==null)&&kind!=='silent';
+  if(playing && (!play||playing.kind!==kind)){
+    const {source,level}=playing;
+    level.gain.setTargetAtTime(0,audio.currentTime,.05);
+    source.stop(audio.currentTime+.3);playing=null;
+  }
+  if(play&&!playing){
+    const source=audio.createBufferSource(),level=audio.createGain();
+    source.buffer=soundBuffer(kind);source.loop=true;
+    level.gain.value=0;level.gain.setTargetAtTime(.85,audio.currentTime,.12);
+    source.connect(level).connect(gain);source.start();
+    playing={kind,source,level};
+  }
+  if(preview)previewTimeout=setTimeout(()=>ambient(),5000);
+}
+function chooseSound(sound){
+  state.sound=sound;
+  if(sound!=='silent')enableAudio();
+  save();paint();ambient(true);
+}
+el('sounds').onclick=()=>el('audio').showModal();
+el('volume').oninput=e=>{
+  state.volume=Number(e.target.value);
+  if(gain)gain.gain.setTargetAtTime(state.volume/100,audio.currentTime,.03);
+  save();
+};
+el('chime').onchange=e=>{
+  state.chime=e.target.checked;
+  if(state.chime){enableAudio();bell();}
+  save();
+};
+translate();tick();screenOn();reveal();
+if(state.start!==null){
+  notice(t.warning);
+  document.addEventListener('pointerup',()=>{
+    if(state.start!==null&&(state.chime||state.sound!=='silent')){enableAudio();ambient();}
+  },{once:true});
+}
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'focus-clock-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>

@@ -1266,3 +1266,97 @@ const clockLabels = {
   }
 };
 for(const [lang,labels] of Object.entries(clockLabels))Object.assign(messages[lang],labels);
+
+const recoveryLabels = {
+  "en": {
+    "errorNotice": "Something went wrong. You can reload or reset settings.",
+    "reloadApp": "Reload",
+    "resetApp": "Reset settings"
+  },
+  "zh-TW": {
+    "errorNotice": "發生未預期的錯誤，您可以重新載入或重設設定。",
+    "reloadApp": "重新載入",
+    "resetApp": "重設設定"
+  },
+  "zh-CN": {
+    "errorNotice": "发生未预期的错误，您可以重新加载或重置设置。",
+    "reloadApp": "重新加载",
+    "resetApp": "重置设置"
+  },
+  "ja": {
+    "errorNotice": "問題が発生しました。再読み込みするか設定をリセットできます。",
+    "reloadApp": "再読み込み",
+    "resetApp": "設定をリセット"
+  },
+  "ko": {
+    "errorNotice": "문제가 발생했습니다. 새로고침하거나 설정을 초기화할 수 있습니다.",
+    "reloadApp": "새로고침",
+    "resetApp": "설정 초기화"
+  },
+  "es": {
+    "errorNotice": "Algo salió mal. Puedes recargar o restablecer los ajustes.",
+    "reloadApp": "Recargar",
+    "resetApp": "Restablecer ajustes"
+  },
+  "pt": {
+    "errorNotice": "Algo deu errado. Você pode recarregar ou redefinir as configurações.",
+    "reloadApp": "Recarregar",
+    "resetApp": "Redefinir configurações"
+  },
+  "fr": {
+    "errorNotice": "Une erreur est survenue. Vous pouvez recharger ou réinitialiser les réglages.",
+    "reloadApp": "Recharger",
+    "resetApp": "Réinitialiser"
+  },
+  "de": {
+    "errorNotice": "Etwas ist schiefgelaufen. Du kannst neu laden oder die Einstellungen zurücksetzen.",
+    "reloadApp": "Neu laden",
+    "resetApp": "Zurücksetzen"
+  },
+  "it": {
+    "errorNotice": "Qualcosa è andato storto. Puoi ricaricare o ripristinare le impostazioni.",
+    "reloadApp": "Ricarica",
+    "resetApp": "Ripristina"
+  },
+  "ru": {
+    "errorNotice": "Произошла ошибка. Можно перезагрузить страницу или сбросить настройки.",
+    "reloadApp": "Перезагрузить",
+    "resetApp": "Сбросить настройки"
+  },
+  "tr": {
+    "errorNotice": "Bir sorun oluştu. Sayfayı yeniden yükleyebilir veya ayarları sıfırlayabilirsiniz.",
+    "reloadApp": "Yeniden yükle",
+    "resetApp": "Ayarları sıfırla"
+  },
+  "ar": {
+    "errorNotice": "حدث خطأ غير متوقع. يمكنك إعادة التحميل أو إعادة ضبط الإعدادات.",
+    "reloadApp": "إعادة التحميل",
+    "resetApp": "إعادة الضبط"
+  },
+  "hi": {
+    "errorNotice": "कुछ गलत हो गया। आप पृष्ठ फिर से लोड कर सकते हैं या सेटिंग्स रीसेट कर सकते हैं।",
+    "reloadApp": "फिर से लोड करें",
+    "resetApp": "सेटिंग्स रीसेट करें"
+  },
+  "bn": {
+    "errorNotice": "কোনো সমস্যা হয়েছে। আপনি রিলোড করতে বা সেটিংস রিসেট করতে পারেন।",
+    "reloadApp": "রিলোড করুন",
+    "resetApp": "সেটিংস রিসেট"
+  },
+  "id": {
+    "errorNotice": "Terjadi kesalahan. Anda dapat memuat ulang atau mengatur ulang setelan.",
+    "reloadApp": "Muat ulang",
+    "resetApp": "Atur ulang"
+  },
+  "vi": {
+    "errorNotice": "Đã xảy ra lỗi. Bạn có thể tải lại hoặc đặt lại cài đặt.",
+    "reloadApp": "Tải lại",
+    "resetApp": "Đặt lại cài đặt"
+  },
+  "th": {
+    "errorNotice": "เกิดข้อผิดพลาด คุณสามารถโหลดใหม่หรือรีเซ็ตการตั้งค่าได้",
+    "reloadApp": "โหลดใหม่",
+    "resetApp": "รีเซ็ตการตั้งค่า"
+  }
+};
+for(const [lang,labels] of Object.entries(recoveryLabels))Object.assign(messages[lang],labels);

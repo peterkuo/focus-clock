@@ -489,3 +489,45 @@ test('palette, 60-minute inputs and language links agree with published assets',
   assert.equal(read('sitemap.xml').match(/<loc>/g).length,19);
   for(const lang of Object.keys(messages))assert.ok(html.includes('hreflang="'+lang+'"'));
 });
+
+test('R2 baseline: schemaVersion migration, error escape hatch, tokens, reduced motion and OG tags',()=>{
+  const html=read('index.html'),offline=read('offline.html'),css=read('style.css'),app=read('app.js');
+  // schemaVersion default, legacy migration, and corrupt schema fallback
+  const fresh=loadState(null);
+  assert.equal(fresh.schemaVersion,1);
+  const legacy={focus:20,rest:5,phase:'focus',sound:'rain',total:60000,day:1,left:20*minute,length:20*minute,volume:50,chime:true,start:null};
+  const migrated=loadState(JSON.stringify(legacy));
+  assert.equal(migrated.schemaVersion,1);
+  assert.equal(migrated.focus,20);
+  for(const bad of ['[]','{"schemaVersion":0,"focus":25}','{"schemaVersion":"1","focus":25}','{"schemaVersion":1.5,"focus":25}']){
+    const fallback=loadState(bad);
+    assert.equal(fallback.schemaVersion,1);
+    assert.equal(fallback.focus,25);
+    assert.equal(fallback.start,null);
+  }
+  const coerced=loadState(JSON.stringify({...legacy,paused:'false',chime:'yes'}));
+  assert.equal(coerced.paused,false);
+  assert.equal(coerced.chime,true);
+
+  // Open Graph metadata (no external URLs in offline.html)
+  for(const prop of ['og:type','og:title','og:description'])
+    assert.match(html,new RegExp('<meta property="'+prop+'" content="[^"]+">'));
+  assert.match(html,/<meta property="og:url" content="https:\/\/peterkuo\.github\.io\/focus-clock\/">/);
+  assert.match(html,/<meta property="og:image" content="https:\/\/peterkuo\.github\.io\/focus-clock\/icons\/app-512\.png">/);
+  assert.doesNotMatch(offline,/property="og:(?:url|image)"/);
+
+  // Shared CSS Design Tokens & reduced motion
+  for(const token of ['--bg:','--surface:','--ink:','--accent:','--line:','--radius:','--tap-min:'])
+    assert.ok(css.includes(token),token);
+  assert.match(css,/prefers-reduced-motion:\s*reduce/);
+  assert.match(css,/#shareStatus\.toast/);
+
+  // Global escape hatch, ? shortcut, and 1800ms toast
+  for(const id of ['errorBar','errorReload','errorReset','errorDismiss'])
+    assert.ok(html.includes('id="'+id+'"'),id);
+  assert.match(app,/addEventListener\('error'/);
+  assert.match(app,/addEventListener\('unhandledrejection'/);
+  assert.match(app,/e\.key==='\?'/);
+  assert.match(app,/1800\);/);
+  assert.match(html,/aria-keyshortcuts="\?"/);
+});
