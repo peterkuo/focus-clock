@@ -62,6 +62,7 @@
           <svg viewBox="0 0 200 200" aria-hidden="true">
             <circle class="track" cx="100" cy="100" r="84"/>
             <circle id="arc" cx="100" cy="100" r="84" pathLength="100" stroke-dasharray="41.6667 100" transform="rotate(-90 100 100)"/>
+            <g id="knob" transform="rotate(150 100 100)"><circle cx="100" cy="16" r="7"/></g>
           </svg>
         </div>
         <div id="bar" aria-hidden="true" hidden><div id="fill"></div></div>
@@ -78,7 +79,7 @@
         <div id="total"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-5m7 5V5m7 14V9"/></svg><span data-text="today">Today</span><bdi id="amount"></bdi></div>
         <div class="controls">
           <button id="sounds" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></svg><span id="soundLabel"></span></button>
-          <button id="mainAction">
+          <button id="mainAction" aria-keyshortcuts="Space">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path id="play" d="M6 4Q6 2 8 3L21 11Q22.5 12 21 13L8 21Q6 22 6 20Z"/><path id="pause" d="M5 4h5v16H5zM14 4h5v16h-5z" hidden="hidden"/></svg>
             <span id="action">Start</span>
           </button>
@@ -117,10 +118,13 @@
       <ul id="pastVersions"></ul>
       <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
     </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <details id="installGuide">
+      <summary dir="ltr">iPhone / iPad · Android</summary>
+      <h3>iPhone / iPad</h3>
+      <p data-text="installApple"></p>
+      <h3>Android</h3>
+      <p data-text="installAndroid"></p>
+    </details>
     <!-- /web:install -->
     <footer>
       <p data-text="author"></p>

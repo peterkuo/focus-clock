@@ -1,15 +1,15 @@
 # 專注鐘（focus-clock）交接
 
-## 目前狀態（2026-12-25）
+## 目前狀態（2026-12-26）
 
-- **已發布與本版進度（`v004`）**：
-  - 前一正式版 `v003`（`df9a783`，已封存至 `history/v003.html`；連同既有的 `v002`、`v001` 一併由 `history/index.json` 管理）。
-  - 本版 `v004` 依 `webapp-kit` `d6540e5` 完成 R2 規範全面升級、UI 細節打磨、GitHub Actions CI 與 `v003` 封存：
-    - **四層知識庫**：升級 `docs/KNOWLEDGE.md` 為四層結構（保留既有憲法原則、產品願景、技術真相與踩坑解法）。
-    - **穩健性底線**：`focus-clock.session` 新增 `schemaVersion: 1`（支援舊版無痛遷移、毀損 JSON／非物件／異常 schema 安全降級、`paused`/`chime` 型別矯正）；新增全域 `window.error`／`unhandledrejection` 逃生出口（`#errorBar`＋18 語系 `errorNotice`/`reloadApp`/`resetApp`，採 `localStorage.removeItem` 與 `history.go(0)` 相容離線檔與歷史封存 CSP）；強化 `history.replaceState` 與 `progressAnimation.effect` 空值防護；維持嚴格零外部 CDN 依賴。
-    - **系列一致性與 UI 打磨**：對齊共用 CSS Design Tokens（`--bg`/`--surface`/`--ink`/`--accent`/`--line`/`--radius`/`--tap-min: 44px`）、補齊 `@media (prefers-reduced-motion: reduce)`、補齊 Open Graph（`og:type`/`og:title`/`og:description`；`og:url`/`og:image` 置於 `web:head` 內保持離線檔純淨）；新增 `?` 開啟說明快捷鍵與 `aria-keyshortcuts="?"`；Help／Audio 支援背景點擊關閉；R053 `#shareStatus` 複製成功改為 `<dialog>` 頂層 `position: fixed` 無位移 Toast（1.8 秒自動淡出）；打磨暗色 `<dialog>` 細捲軸、`.byline` 對比度、`×` 關閉鍵光學置中、`#offline` 排版、按鈕 hover／press 微回饋、數值輸入框邊框與 `#errorBar` 桌機單行寬度。
-    - **CI 與煙霧測試**：新增 `.github/workflows/verify.yml` 與 Silent-on-Pass `tools/smoke.mjs`（含桌機／手機與發布後 Pages `--url` 檢查）。
-  - 公開目錄 `webApps` 本輪未改動，交由協調者統一批次同步。
+- **已發布與本版進度（`v005`）**：
+  - 本版 `v005` 依 `docs/REVIEW.md` 完成 Top 3 高槓桿修繕與關鍵 Bug 修復（維持 B 配色與實體桌鐘定位）：
+    - **靜音啟動（P0）**：將 `notice(t.warning)` 改為 `maybeWarnAudio()`，僅於開啟環境音或結束音且本工作階段尚未提醒過時顯示一次；純靜音啟動不再跳出 3.8 秒警告條，`screenOn()` wakeLock 被拒時亦靜默降級。
+    - **圓環旋鈕、快捷鍵與 iOS 全螢幕鈕（P1）**：於 `#ring` 閒置時加上與弧線末端同步旋轉的圓點把手 `#knob`（拖曳時放大回饋、計時／暫停自動隱藏）；新增全域 `Space` 開始／暫停／繼續快捷鍵（避開彈窗、輸入框與其他按鈕／`#finish` 長按，`.quiet` 模式下一步喚醒並切換）；偵測 `document.fullscreenEnabled === false` 或無 `requestFullscreen` 時自動隱藏 `#full`。
+    - **視覺與版面打磨（P2）**：移除 `#time` 與 `.timeFields input` 的 `Arial` 硬指定，改用系統無襯線等寬數字；為 `.quiet` 隱藏頂底欄加上柔和 `opacity` 淡出（尊重 `prefers-reduced-motion`）；將 `#finish` 納入 `aside` 正常流固定列並加上低對比外框與底色，避免矮螢幕貼邊溢出且不造成版面跳動；修正 Rest 模式 `#bar` 與 `#digits` 疊層關係避免焦點框壓過進度條；將「？」說明窗中的 iPhone / iPad 與 Android 安裝指引收進折疊 `<details id="installGuide">`。
+    - 同步重建 `offline.html`（`v005`）並於 `tools/verify.mjs` 補上對應自動化測試。
+  - 前一正式版 `v004`（含 R2 升級、`schemaVersion: 1`、`#errorBar`、R053 頂層 Toast 與 `history/v003.html` 封存）。
+  - 公開目錄 `webApps` 改排入 `directory-queue` 佇列，留待總控統一同步。
 
 ## 規格與使用者已確認決策
 
@@ -37,10 +37,10 @@ node tools/preview.mjs
 
 - 確認 `git rev-parse --show-toplevel` 為 `focus-clock` 後執行。獲准發布後於乾淨 `main` 推送並核對 `origin/main`、Pages 部署、`version.js`、`offline.html`、`history/index.json` 與公開目錄 `webApps`。
 
-## 驗證結果（2026-12-25，v004 本機）
+## 驗證結果（2026-12-26，v005 本機）
 
-- **自動化單元與靜態測試**：`node --test tools/verify.mjs` **31/31 通過**（含 R042、R045 單一連結白名單、R053 18 語系、R2 `schemaVersion` 遷移與損毀降級、逃生出口、Design Tokens、`prefers-reduced-motion`、OG 標籤與 `history/v003.html` 隔離驗證）。
-- **無頭 Edge CDP 煙霧測試**：**27/27 通過**（桌機 `1280x800`、手機 `390x844`、窄屏 `320x568` 與阿拉伯文 RTL「？」無水平溢位；驗證 `v004 by TaiOne`、觸控目標 ≥ 44px、OG 標籤、`localStorage` `schemaVersion: 1` 重整還原與毀損 JSON 安全降級、`?` 開說明／`Esc` 關彈窗／背景點擊關 Help、R053 `#shareApp` 複製乾淨網址與零位移 1.8 秒自動淡出 Toast、`#errorBar` 逃生出口顯示／關閉、`prefers-reduced-motion`、`offline.html`（`file://`）；`console.error`: 0、`pageerror`: 0、失敗請求: 0）。
+- **自動化單元與靜態測試**：`node --test tools/verify.mjs` **32/32 通過**（含新增 `v005` 靜音啟動、圓環旋鈕、Space 快捷鍵、全螢幕隱藏、字體與版面回歸驗證）。
+- **共用庫靜態與煙霧驗收**：`stability-lint.mjs focus-clock` **0 error / 0 warn**；`stability-smoke.mjs focus-clock` **5/5 gates 通過**。
 
 ## 待追蹤與實機待測
 

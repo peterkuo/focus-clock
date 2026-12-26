@@ -531,3 +531,21 @@ test('R2 baseline: schemaVersion migration, error escape hatch, tokens, reduced 
   assert.match(app,/1800\);/);
   assert.match(html,/aria-keyshortcuts="\?"/);
 });
+
+test('v005 review fixes: quiet start, ring knob, Space shortcut, fullscreen hide, font & layout polish',()=>{
+  const html=read('index.html'),css=read('style.css'),app=read('app.js');
+  // Quiet start: audio warning gated by maybeWarnAudio (no unconditional notice(t.warning) on start)
+  assert.match(app,/function maybeWarnAudio\(/);
+  assert.match(app,/state\.sound !== 'silent' \|\| state\.chime/);
+  assert.doesNotMatch(app,/state\.start=now;state\.paused=false;\s*notice\(t\.warning\)/);
+  // Ring drag handle knob & Space shortcut & fullscreenEnabled guard
+  assert.match(html,/id="knob"/);
+  assert.match(html,/id="mainAction"[^>]*aria-keyshortcuts="Space"/);
+  assert.match(app,/e\.code==='Space'/);
+  assert.match(app,/document\.fullscreenEnabled === false/);
+  // No hardcoded Arial, smooth quiet fade, static #finish with border, collapsible installGuide
+  assert.doesNotMatch(css,/Arial/i);
+  assert.match(css,/\.quiet header,\.quiet aside,\.quiet #digits svg\{opacity:0;visibility:hidden/);
+  assert.match(css,/#finish\{position:static;/);
+  assert.match(html,/<details id="installGuide">/);
+});

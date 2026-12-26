@@ -140,7 +140,14 @@ try {
   raw=localStorage.getItem(key);
 } catch {}
 let state=loadState(raw), t, manifestURL, noticeTimeout, noticeClearTimeout, hideTimeout, tickTimeout, drag;
-let progressAnimation, animationKey;
+let progressAnimation, animationKey, audioWarned = false;
+function maybeWarnAudio() {
+  if (audioWarned) return;
+  if (state.sound !== 'silent' || state.chime) {
+    audioWarned = true;
+    notice(t.warning);
+  }
+}
 el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
 for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
@@ -250,8 +257,12 @@ function paintProgress(ms) {
     animationKey=key;
   }
   if (bar) target.style.width=value;
-  else if (fraction===1) target.removeAttribute('stroke-dasharray');
-  else target.setAttribute('stroke-dasharray',value);
+  else {
+    if (fraction===1) target.removeAttribute('stroke-dasharray');
+    else target.setAttribute('stroke-dasharray',value);
+    const knob = el('knob');
+    if (knob) knob.setAttribute('transform', 'rotate(' + (fraction * 360) + ' 100 100)');
+  }
 
   // Animation stops at the next phase change. The numeric
   // clock remains authoritative when the browser throttles background work.
@@ -310,12 +321,24 @@ function reveal(){
 el('reveal').onclick=reveal;
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||e.key==='Escape')return;
-  if(e.key==='?' && !document.querySelector('dialog[open]') &&
-      !e.target?.matches?.('input,textarea,select,[contenteditable]')){
+  const openDialog = document.querySelector('dialog[open]');
+  const inField = e.target?.matches?.('input,textarea,select,[contenteditable]');
+  if(e.key==='?' && !openDialog && !inField){
     e.preventDefault();
     reveal();
     dialog.showModal();
     return;
+  }
+  if((e.code==='Space'||e.key===' ') && !openDialog && !inField){
+    const interactive = e.target?.closest?.('button,a,summary');
+    if(!interactive || interactive===el('reveal') || interactive===el('mainAction')){
+      e.preventDefault();
+      if(!e.repeat){
+        if(main.classList.contains('quiet')) reveal();
+        el('mainAction').click();
+      }
+      return;
+    }
   }
   if(main.classList.contains('quiet')){
     reveal();e.preventDefault();el('mainAction').focus();
@@ -458,6 +481,7 @@ ring.onpointerdown=e=>{
   const r=ring.getBoundingClientRect();
   if(Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)>r.width/2)return;
   ring.setPointerCapture(e.pointerId);
+  ring.classList.add('dragging');
   drag={id:e.pointerId,angle:angle(e),value:state.focus,original:state.focus};
 };
 ring.onpointermove=e=>{
@@ -470,6 +494,7 @@ ring.onpointermove=e=>{
 ring.onlostpointercapture=ring.onpointercancel=ring.onpointerup=e=>{
   if(drag?.id!==e.pointerId)return;
   if(e.type==='pointercancel')turn(drag.original);
+  ring.classList.remove('dragging');
   drag=null;save();
 };
 let wake,requesting=false;
@@ -482,8 +507,11 @@ async function screenOn(){
     wake=lock;
     lock.onrelease=()=>{if(wake===lock)wake=null;};
     if(document.hidden||state.start===null)await lock.release();
-  } catch {notice(t.warning);}
+  } catch {}
   finally{requesting=false;}
+}
+if (document.fullscreenEnabled === false || !document.documentElement.requestFullscreen) {
+  el('full').hidden = true;
 }
 el('full').onclick=async()=>{
   try{
@@ -518,7 +546,7 @@ el('mainAction').onclick=()=>{
   }else{
     if(state.sound!=='silent'||state.chime)enableAudio();
     state.start=now;state.paused=false;
-    notice(t.warning);
+    maybeWarnAudio();
   }
   changed();tick();
 };
@@ -656,7 +684,7 @@ el('chime').onchange=e=>{
 };
 translate();tick();screenOn();reveal();
 if(state.start!==null){
-  notice(t.warning);
+  maybeWarnAudio();
   document.addEventListener('pointerup',()=>{
     if(state.start!==null&&(state.chime||state.sound!=='silent')){enableAudio();ambient();}
   },{once:true});

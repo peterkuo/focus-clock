@@ -42,18 +42,24 @@ select{position:absolute;inset:0;opacity:0;width:100%;background:#222}
 #ring svg{width:100%;height:100%;stroke-width:32;stroke-linecap:butt}
 .track{stroke:#414541}
 #arc{stroke:var(--accent)}
-#bar{position:absolute;left:50%;transform:translateX(-50%);top:68%;width:94%;height:8%;background:#414541;border-radius:999px;overflow:hidden}
+#knob{transition:transform .08s linear}
+#knob circle{fill:var(--ink);stroke:#11150e;stroke-width:3;transition:transform .15s ease;transform-origin:100px 16px}
+#ring.dragging #knob{transition:none}
+#ring.dragging #knob circle{transform:scale(1.22)}
+#ring[aria-disabled=true] #knob{display:none}
+#bar{position:absolute;left:50%;transform:translateX(-50%);top:72%;z-index:1;width:94%;height:8%;background:#414541;border-radius:999px;overflow:hidden;pointer-events:none}
 #fill{height:100%;border-radius:inherit;background:var(--accent)}
 .quiet #bar{width:min(82vw,145%);height:9%}
 #editHint{position:absolute;top:70%;display:flex;align-items:center;justify-content:center;gap:1.5cqi;color:var(--soft);font-size:clamp(11px,4cqi,21px);line-height:1.15;max-width:80%}
-.rest #editHint{top:96%}
+.rest #editHint{top:auto;bottom:4%}
 #digits{position:absolute;inset:17%;display:grid;place-items:center;border-radius:50%;width:66%;height:66%}
-#time{font:600 clamp(26px,8vmin,86px)/1 Arial,sans-serif;font-size:21cqi;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.rest #digits{inset:14% 10% 30%;width:80%;height:56%;border-radius:var(--radius)}
+#time{font:600 clamp(26px,8vmin,86px)/1 system-ui,-apple-system,"Segoe UI",sans-serif;font-size:21cqi;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 #phase{position:absolute;bottom:68%;font-size:15px;font-size:clamp(12px,5cqi,24px);font-weight:500;color:var(--accent);width:86%;line-height:1.15;text-wrap:balance}
-.rest #phase{width:130%;bottom:70%;font-size:clamp(14px,6cqi,28px)}
+.rest #phase{width:100%;bottom:auto;top:6%;font-size:clamp(14px,6cqi,28px)}
 #digits svg{width:5.5cqi;height:5.5cqi;flex:none}
 button:disabled,#ring[aria-disabled=true]{cursor:default;opacity:1}
-aside{position:relative;display:grid;justify-items:center;gap:clamp(18px,3.6vh,36px);width:min(100%,465px)}
+aside{position:relative;display:grid;grid-template-rows:auto auto var(--tap-min);justify-items:center;align-items:center;gap:clamp(14px,3vh,28px);width:min(100%,465px)}
 #total{color:var(--soft);gap:9px;font-size:clamp(15px,2vmin,19px);justify-content:center;text-align:center}
 #total svg{stroke-width:3;width:19px;height:19px;color:var(--accent);flex:none}
 #amount{color:#eeeae0;font-weight:550;font-variant-numeric:tabular-nums}
@@ -65,24 +71,24 @@ aside{position:relative;display:grid;justify-items:center;gap:clamp(18px,3.6vh,3
 #mainAction{width:49%}
 #mainAction span{overflow-wrap:anywhere;min-width:0}
 #mainAction svg{fill:currentColor;stroke:none;flex:none;width:22px;height:22px}
-#finish{position:absolute;top:calc(100% + 5px);padding-inline:14px;color:#edb9a6;touch-action:none;background:linear-gradient(#492f2a,#492f2a) no-repeat left / 0 100%}
-#finish.hold{background-size:100% 100%;transition:background-size 1.2s linear}
+#finish{position:static;padding-inline:18px;font-size:14px;color:#edb9a6;border:1px solid #593933;touch-action:none;background:linear-gradient(#492f2a,#492f2a) no-repeat left / 0 100%,rgba(73,47,42,.22)}
+#finish.hold{background-size:100% 100%,100% 100%;transition:background-size 1.2s linear}
 #notice{position:fixed;inset:auto 12px max(12px,env(safe-area-inset-bottom));margin:auto;font-size:14px;text-align:center;background:#212321;border:1px solid #383a38;box-shadow:0 8px 28px rgba(0,0,0,.5);border-radius:var(--radius);max-width:480px;padding:10px 14px;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .2s ease,transform .2s ease}
 #notice.visible{opacity:1;transform:translateY(0)}
 #reveal{position:fixed;inset:0;width:100%;height:100%;border-radius:0}
-.quiet header,.quiet aside,.quiet #digits svg{visibility:hidden}
+header,aside,#digits svg{transition:opacity .35s ease,visibility .35s ease}
+.quiet header,.quiet aside,.quiet #digits svg{opacity:0;visibility:hidden;pointer-events:none}
 .quiet .face{position:absolute;inset:0;display:grid;place-items:center;padding:0}
 .quiet #dial{position:absolute;width:min(94vw,calc(var(--h) * .94));max-width:none}
 #phase:lang(it),#phase:lang(fr),#phase:lang(es),#phase:lang(vi),#phase:lang(id){font-size:clamp(10px,4cqi,21px)}
 #digits:disabled{color:inherit;-webkit-text-fill-color:currentColor}
 #digits:disabled #time{color:var(--ink)}
-#time{font-family:Arial,sans-serif}
 .quiet #reveal{z-index:2}
 
 @media(max-height:710px){
-  .face{gap:14px;padding-bottom:36px}
-  #dial{--space:calc(var(--h) - 294px)}
-  aside{gap:14px}
+  .face{gap:14px;padding-bottom:16px}
+  #dial{--space:calc(var(--h) - 310px)}
+  aside{gap:10px}
 }
 @media(max-width:370px){
   header{gap:0}.mark{display:none}
@@ -101,7 +107,7 @@ aside{position:relative;display:grid;justify-items:center;gap:clamp(18px,3.6vh,3
   .face{gap:4vw;padding:0}
   main{padding-bottom:max(8px,env(safe-area-inset-bottom))}
   #dial{width:min(40vw,calc(var(--h) - 104px))}
-  aside{gap:14px;width:min(46vw,365px)}
+  aside{gap:10px;width:min(46vw,365px)}
   #mainAction{font-size:16px;min-height:52px;padding:6px}
   .controls button:not(#mainAction){font-size:12px}
 }
@@ -118,7 +124,7 @@ dialog input{accent-color:var(--accent)}
 input[type=number]{user-select:text;font-size:22px;text-align:center;background:#303230;border:1px solid #444744;width:5rem;cursor:text}
 .timeFields{display:flex;align-items:flex-start;justify-content:center;gap:10px;margin:22px auto 0}
 .timeFields label{display:grid;justify-items:center;gap:6px;color:var(--soft);font-size:.9rem}
-.timeFields input{width:min(28vw,7rem);height:64px;font:600 36px/1 Arial,sans-serif;color:var(--ink);appearance:textfield}
+.timeFields input{width:min(28vw,7rem);height:64px;font:600 36px/1 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);appearance:textfield}
 .timeFields input::-webkit-inner-spin-button{appearance:none}
 .timeFields b{line-height:64px;font-size:30px}
 #adjustNote{text-align:center;margin-bottom:0}
@@ -150,9 +156,10 @@ footer a{display:flex;align-items:center;width:fit-content;max-width:100%;min-he
 #updateStatus:not(:empty) { display:block; margin-block:6px; font-size:.94rem }
 
 /* Keep the release chooser inside Help. Allow long labels and large text. */
-#versions { margin-block:1rem; border-block:1px solid var(--line,#d3d3c9); overflow-wrap:anywhere }
-#versions summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
-#versions[open] { padding-bottom:10px }
+#versions,#installGuide { margin-block:1rem; border-block:1px solid var(--line,#d3d3c9); overflow-wrap:anywhere }
+#installGuide { border-top:0; margin-top:-1rem }
+#versions summary,#installGuide summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
+#versions[open],#installGuide[open] { padding-bottom:10px }
 #versions p { margin:6px 0 12px; font-size:.94rem; line-height:1.5 }
 .current-version { font-weight:600 }
 #pastVersions { list-style:none; padding:0; margin:0 }
@@ -201,6 +208,7 @@ footer a{display:flex;align-items:center;width:fit-content;max-width:100%;min-he
           <svg viewBox="0 0 200 200" aria-hidden="true">
             <circle class="track" cx="100" cy="100" r="84"/>
             <circle id="arc" cx="100" cy="100" r="84" pathLength="100" stroke-dasharray="41.6667 100" transform="rotate(-90 100 100)"/>
+            <g id="knob" transform="rotate(150 100 100)"><circle cx="100" cy="16" r="7"/></g>
           </svg>
         </div>
         <div id="bar" aria-hidden="true" hidden><div id="fill"></div></div>
@@ -217,7 +225,7 @@ footer a{display:flex;align-items:center;width:fit-content;max-width:100%;min-he
         <div id="total"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-5m7 5V5m7 14V9"/></svg><span data-text="today">Today</span><bdi id="amount"></bdi></div>
         <div class="controls">
           <button id="sounds" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></svg><span id="soundLabel"></span></button>
-          <button id="mainAction">
+          <button id="mainAction" aria-keyshortcuts="Space">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path id="play" d="M6 4Q6 2 8 3L21 11Q22.5 12 21 13L8 21Q6 22 6 20Z"/><path id="pause" d="M5 4h5v16H5zM14 4h5v16h-5z" hidden="hidden"/></svg>
             <span id="action">Start</span>
           </button>
@@ -305,7 +313,7 @@ SOFTWARE.</pre></details>
     </div>
   </div>
 <script>
-const RELEASE = 'v004';
+const RELEASE = 'v005';
 </script>
 <script>
 'use strict';
@@ -1814,7 +1822,14 @@ try {
   raw=localStorage.getItem(key);
 } catch {}
 let state=loadState(raw), t, manifestURL, noticeTimeout, noticeClearTimeout, hideTimeout, tickTimeout, drag;
-let progressAnimation, animationKey;
+let progressAnimation, animationKey, audioWarned = false;
+function maybeWarnAudio() {
+  if (audioWarned) return;
+  if (state.sound !== 'silent' || state.chime) {
+    audioWarned = true;
+    notice(t.warning);
+  }
+}
 el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
 for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
@@ -1924,8 +1939,12 @@ function paintProgress(ms) {
     animationKey=key;
   }
   if (bar) target.style.width=value;
-  else if (fraction===1) target.removeAttribute('stroke-dasharray');
-  else target.setAttribute('stroke-dasharray',value);
+  else {
+    if (fraction===1) target.removeAttribute('stroke-dasharray');
+    else target.setAttribute('stroke-dasharray',value);
+    const knob = el('knob');
+    if (knob) knob.setAttribute('transform', 'rotate(' + (fraction * 360) + ' 100 100)');
+  }
 
   // Animation stops at the next phase change. The numeric
   // clock remains authoritative when the browser throttles background work.
@@ -1984,12 +2003,24 @@ function reveal(){
 el('reveal').onclick=reveal;
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||e.key==='Escape')return;
-  if(e.key==='?' && !document.querySelector('dialog[open]') &&
-      !e.target?.matches?.('input,textarea,select,[contenteditable]')){
+  const openDialog = document.querySelector('dialog[open]');
+  const inField = e.target?.matches?.('input,textarea,select,[contenteditable]');
+  if(e.key==='?' && !openDialog && !inField){
     e.preventDefault();
     reveal();
     dialog.showModal();
     return;
+  }
+  if((e.code==='Space'||e.key===' ') && !openDialog && !inField){
+    const interactive = e.target?.closest?.('button,a,summary');
+    if(!interactive || interactive===el('reveal') || interactive===el('mainAction')){
+      e.preventDefault();
+      if(!e.repeat){
+        if(main.classList.contains('quiet')) reveal();
+        el('mainAction').click();
+      }
+      return;
+    }
   }
   if(main.classList.contains('quiet')){
     reveal();e.preventDefault();el('mainAction').focus();
@@ -2132,6 +2163,7 @@ ring.onpointerdown=e=>{
   const r=ring.getBoundingClientRect();
   if(Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)>r.width/2)return;
   ring.setPointerCapture(e.pointerId);
+  ring.classList.add('dragging');
   drag={id:e.pointerId,angle:angle(e),value:state.focus,original:state.focus};
 };
 ring.onpointermove=e=>{
@@ -2144,6 +2176,7 @@ ring.onpointermove=e=>{
 ring.onlostpointercapture=ring.onpointercancel=ring.onpointerup=e=>{
   if(drag?.id!==e.pointerId)return;
   if(e.type==='pointercancel')turn(drag.original);
+  ring.classList.remove('dragging');
   drag=null;save();
 };
 let wake,requesting=false;
@@ -2156,8 +2189,11 @@ async function screenOn(){
     wake=lock;
     lock.onrelease=()=>{if(wake===lock)wake=null;};
     if(document.hidden||state.start===null)await lock.release();
-  } catch {notice(t.warning);}
+  } catch {}
   finally{requesting=false;}
+}
+if (document.fullscreenEnabled === false || !document.documentElement.requestFullscreen) {
+  el('full').hidden = true;
 }
 el('full').onclick=async()=>{
   try{
@@ -2192,7 +2228,7 @@ el('mainAction').onclick=()=>{
   }else{
     if(state.sound!=='silent'||state.chime)enableAudio();
     state.start=now;state.paused=false;
-    notice(t.warning);
+    maybeWarnAudio();
   }
   changed();tick();
 };
@@ -2330,7 +2366,7 @@ el('chime').onchange=e=>{
 };
 translate();tick();screenOn();reveal();
 if(state.start!==null){
-  notice(t.warning);
+  maybeWarnAudio();
   document.addEventListener('pointerup',()=>{
     if(state.start!==null&&(state.chime||state.sound!=='silent')){enableAudio();ambient();}
   },{once:true});
