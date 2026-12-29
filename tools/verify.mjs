@@ -549,3 +549,4 @@ test('v005 review fixes: quiet start, ring knob, Space shortcut, fullscreen hide
   assert.match(css,/#finish\{position:static;/);
   assert.match(html,/<details id="installGuide">/);
 });
+import '../tests/constitution.test.mjs';
