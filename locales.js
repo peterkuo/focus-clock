@@ -34,7 +34,8 @@ const messages = {
     "checking": "Checking…",
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
-    "updateFailed": "Update failed. Try again when online."
+    "updateFailed": "Update failed. Try again when online.",
+    "feedback": "Report issue / suggestion / wish"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -69,7 +70,8 @@ const messages = {
     "checking": "檢查中…",
     "latest": "已是最新版。",
     "updated": "新版已下載，下次開啟時生效。",
-    "updateFailed": "更新失敗，請確認連線後再試。"
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "feedback": "回報問題／建議／敲碗"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -104,7 +106,8 @@ const messages = {
     "checking": "检查中…",
     "latest": "已是最新版。",
     "updated": "新版已下载，下次打开时生效。",
-    "updateFailed": "更新失败，请检查网络后重试。"
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "feedback": "反馈问题／建议／许愿"
   },
   "ja": {
     "name": "日本語",
@@ -139,7 +142,8 @@ const messages = {
     "checking": "確認中…",
     "latest": "最新のバージョンです。",
     "updated": "次回起動時に新しいバージョンが適用されます。",
-    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "feedback": "不具合報告・ご提案・リクエスト"
   },
   "ko": {
     "name": "한국어",
@@ -174,7 +178,8 @@ const messages = {
     "checking": "확인 중…",
     "latest": "최신 버전입니다.",
     "updated": "새 버전은 다음에 열 때 적용됩니다.",
-    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청"
   },
   "es": {
     "name": "Español",
@@ -209,7 +214,8 @@ const messages = {
     "checking": "Buscando…",
     "latest": "Ya tienes la última versión.",
     "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
-    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "feedback": "Reportar problema / sugerencia / idea"
   },
   "pt": {
     "name": "Português",
@@ -244,7 +250,8 @@ const messages = {
     "checking": "Verificando…",
     "latest": "Você já tem a versão mais recente.",
     "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
-    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "feedback": "Relatar problema / sugestão / ideia"
   },
   "fr": {
     "name": "Français",
@@ -279,7 +286,8 @@ const messages = {
     "checking": "Vérification…",
     "latest": "La version est à jour.",
     "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
-    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "feedback": "Signaler un bug / suggestion / idée"
   },
   "de": {
     "name": "Deutsch",
@@ -314,7 +322,8 @@ const messages = {
     "checking": "Suche läuft…",
     "latest": "Die Version ist aktuell.",
     "updated": "Das Update wird beim nächsten Öffnen wirksam.",
-    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "feedback": "Problem melden / Vorschlag / Wunsch"
   },
   "it": {
     "name": "Italiano",
@@ -349,7 +358,8 @@ const messages = {
     "checking": "Verifica in corso…",
     "latest": "Hai già la versione più recente.",
     "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
-    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "feedback": "Segnala problema / suggerimento / idea"
   },
   "ru": {
     "name": "Русский",
@@ -384,7 +394,8 @@ const messages = {
     "checking": "Проверка…",
     "latest": "У вас последняя версия.",
     "updated": "Новая версия будет доступна при следующем запуске.",
-    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "feedback": "Сообщить о проблеме / идея / пожелание"
   },
   "tr": {
     "name": "Türkçe",
@@ -419,7 +430,8 @@ const messages = {
     "checking": "Kontrol ediliyor…",
     "latest": "Sürüm güncel.",
     "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
-    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği"
   },
   "ar": {
     "name": "العربية",
@@ -454,7 +466,8 @@ const messages = {
     "checking": "جارٍ التحقّق…",
     "latest": "لديك أحدث إصدار.",
     "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
-    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية"
   },
   "hi": {
     "name": "हिन्दी",
@@ -489,7 +502,8 @@ const messages = {
     "checking": "जाँच जारी है…",
     "latest": "आपके पास नवीनतम संस्करण है।",
     "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
-    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध"
   },
   "bn": {
     "name": "বাংলা",
@@ -524,7 +538,8 @@ const messages = {
     "checking": "যাচাই চলছে…",
     "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
     "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
-    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -559,7 +574,8 @@ const messages = {
     "checking": "Memeriksa…",
     "latest": "Versi sudah terbaru.",
     "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
-    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "feedback": "Laporkan masalah / saran / ide aplikasi"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -594,7 +610,8 @@ const messages = {
     "checking": "Đang kiểm tra…",
     "latest": "Bạn đang dùng phiên bản mới nhất.",
     "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
-    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng"
   },
   "th": {
     "name": "ไทย",
@@ -629,7 +646,8 @@ const messages = {
     "checking": "กำลังตรวจสอบ…",
     "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
     "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
-    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่"
   }
 };
 
@@ -684,7 +702,8 @@ const clockLabels = {
     "minUnit": "Minutes",
     "secUnit": "Seconds",
     "onlyNow": "This phase only. Your presets stay the same.",
-    "adjustGuide": "Pause and tap the countdown to adjust time left. Press Resume when ready."
+    "adjustGuide": "Pause and tap the countdown to adjust time left. Press Resume when ready.",
+    "feedback": "Report issue / suggestion / wish"
   },
   "zh-TW": {
     "title": "專注鐘",
@@ -718,7 +737,8 @@ const clockLabels = {
     "minUnit": "分",
     "secUnit": "秒",
     "onlyNow": "只調整這一段，原本的設定不變。",
-    "adjustGuide": "暫停後點倒數數字，可以調整本段剩餘時間。儲存後按「繼續」才會開始倒數。"
+    "adjustGuide": "暫停後點倒數數字，可以調整本段剩餘時間。儲存後按「繼續」才會開始倒數。",
+    "feedback": "回報問題／建議／敲碗"
   },
   "zh-CN": {
     "title": "专注钟",
@@ -752,7 +772,8 @@ const clockLabels = {
     "minUnit": "分",
     "secUnit": "秒",
     "onlyNow": "只调整当前阶段，不改变原有设置。",
-    "adjustGuide": "暂停后点倒计时数字可调整本段剩余时间。保存后按“继续”恢复倒计时。"
+    "adjustGuide": "暂停后点倒计时数字可调整本段剩余时间。保存后按“继续”恢复倒计时。",
+    "feedback": "反馈问题／建议／许愿"
   },
   "ja": {
     "title": "集中タイマー",
@@ -786,7 +807,8 @@ const clockLabels = {
     "minUnit": "分",
     "secUnit": "秒",
     "onlyNow": "今回のみ変更し、設定はそのままです。",
-    "adjustGuide": "一時停止して数字をタップすると残り時間を変更できます。保存後に「再開」を押してください。"
+    "adjustGuide": "一時停止して数字をタップすると残り時間を変更できます。保存後に「再開」を押してください。",
+    "feedback": "不具合報告・ご提案・リクエスト"
   },
   "ko": {
     "title": "집중 시계",
@@ -820,7 +842,8 @@ const clockLabels = {
     "minUnit": "분",
     "secUnit": "초",
     "onlyNow": "이번 구간만 변경하고 기본 설정은 유지합니다.",
-    "adjustGuide": "일시 정지 후 숫자를 눌러 남은 시간을 바꾸세요. 저장한 뒤 계속을 누르세요."
+    "adjustGuide": "일시 정지 후 숫자를 눌러 남은 시간을 바꾸세요. 저장한 뒤 계속을 누르세요.",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청"
   },
   "es": {
     "title": "Reloj de enfoque",
@@ -854,7 +877,8 @@ const clockLabels = {
     "minUnit": "Minutos",
     "secUnit": "Segundos",
     "onlyNow": "Solo para esta fase. Se mantienen los ajustes.",
-    "adjustGuide": "Pausa y toca el tiempo para ajustar lo que queda. Guarda y pulsa Seguir."
+    "adjustGuide": "Pausa y toca el tiempo para ajustar lo que queda. Guarda y pulsa Seguir.",
+    "feedback": "Reportar problema / sugerencia / idea"
   },
   "pt": {
     "title": "Relógio de foco",
@@ -888,7 +912,8 @@ const clockLabels = {
     "minUnit": "Minutos",
     "secUnit": "Segundos",
     "onlyNow": "Somente nesta fase. As configurações não mudam.",
-    "adjustGuide": "Pause e toque nos números para mudar o tempo restante. Salve e toque em Retomar."
+    "adjustGuide": "Pause e toque nos números para mudar o tempo restante. Salve e toque em Retomar.",
+    "feedback": "Relatar problema / sugestão / ideia"
   },
   "fr": {
     "title": "Minuteur de concentration",
@@ -922,7 +947,8 @@ const clockLabels = {
     "minUnit": "Minutes",
     "secUnit": "Secondes",
     "onlyNow": "Cette phase seulement. Les réglages sont conservés.",
-    "adjustGuide": "Mettez en pause et touchez le compte à rebours pour le modifier. Enregistrez puis touchez Reprendre."
+    "adjustGuide": "Mettez en pause et touchez le compte à rebours pour le modifier. Enregistrez puis touchez Reprendre.",
+    "feedback": "Signaler un bug / suggestion / idée"
   },
   "de": {
     "title": "Fokusuhr",
@@ -956,7 +982,8 @@ const clockLabels = {
     "minUnit": "Minuten",
     "secUnit": "Sekunden",
     "onlyNow": "Nur für diesen Abschnitt. Die Einstellungen bleiben gleich.",
-    "adjustGuide": "Pausieren und auf die Zeit tippen, um die Restzeit zu ändern. Speichern und auf Weiter tippen."
+    "adjustGuide": "Pausieren und auf die Zeit tippen, um die Restzeit zu ändern. Speichern und auf Weiter tippen.",
+    "feedback": "Problem melden / Vorschlag / Wunsch"
   },
   "it": {
     "title": "Timer concentrazione",
@@ -990,7 +1017,8 @@ const clockLabels = {
     "minUnit": "Minuti",
     "secUnit": "Secondi",
     "onlyNow": "Solo per questa fase. Le impostazioni restano invariate.",
-    "adjustGuide": "Metti in pausa e tocca le cifre per cambiare il tempo rimasto. Salva e premi Riprendi."
+    "adjustGuide": "Metti in pausa e tocca le cifre per cambiare il tempo rimasto. Salva e premi Riprendi.",
+    "feedback": "Segnala problema / suggerimento / idea"
   },
   "ru": {
     "title": "Таймер фокуса",
@@ -1024,7 +1052,8 @@ const clockLabels = {
     "minUnit": "Минуты",
     "secUnit": "Секунды",
     "onlyNow": "Только этот этап. Настройки не изменятся.",
-    "adjustGuide": "Нажмите на цифры во время паузы, чтобы изменить оставшееся время. Сохраните и нажмите «Далее»."
+    "adjustGuide": "Нажмите на цифры во время паузы, чтобы изменить оставшееся время. Сохраните и нажмите «Далее».",
+    "feedback": "Сообщить о проблеме / идея / пожелание"
   },
   "tr": {
     "title": "Odak saati",
@@ -1058,7 +1087,8 @@ const clockLabels = {
     "minUnit": "Dakika",
     "secUnit": "Saniye",
     "onlyNow": "Yalnızca bu aşama değişir. Ayarlarınız korunur.",
-    "adjustGuide": "Duraklatıp süreye dokunarak kalan zamanı ayarlayın. Kaydedip Sürdür’e basın."
+    "adjustGuide": "Duraklatıp süreye dokunarak kalan zamanı ayarlayın. Kaydedip Sürdür’e basın.",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği"
   },
   "ar": {
     "title": "ساعة التركيز",
@@ -1092,7 +1122,8 @@ const clockLabels = {
     "minUnit": "دقائق",
     "secUnit": "ثوانٍ",
     "onlyNow": "لهذه المرحلة فقط. تبقى الإعدادات كما هي.",
-    "adjustGuide": "أوقف مؤقتًا والمس الأرقام لتعديل الوقت المتبقي. احفظ ثم اضغط على متابعة."
+    "adjustGuide": "أوقف مؤقتًا والمس الأرقام لتعديل الوقت المتبقي. احفظ ثم اضغط على متابعة.",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية"
   },
   "hi": {
     "title": "एकाग्रता घड़ी",
@@ -1126,7 +1157,8 @@ const clockLabels = {
     "minUnit": "मिनट",
     "secUnit": "सेकंड",
     "onlyNow": "सिर्फ़ इस चरण के लिए। सेटिंग नहीं बदलेगी।",
-    "adjustGuide": "रोककर अंकों पर टैप करें और शेष समय बदलें। सहेजने के बाद जारी रखें दबाएँ।"
+    "adjustGuide": "रोककर अंकों पर टैप करें और शेष समय बदलें। सहेजने के बाद जारी रखें दबाएँ।",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध"
   },
   "bn": {
     "title": "মনোযোগ ঘড়ি",
@@ -1160,7 +1192,8 @@ const clockLabels = {
     "minUnit": "মিনিট",
     "secUnit": "সেকেন্ড",
     "onlyNow": "শুধু এই ধাপের জন্য। সেটিং বদলাবে না।",
-    "adjustGuide": "থামিয়ে সংখ্যায় চাপ দিয়ে বাকি সময় বদলান। সংরক্ষণ করে চালান চাপুন।"
+    "adjustGuide": "থামিয়ে সংখ্যায় চাপ দিয়ে বাকি সময় বদলান। সংরক্ষণ করে চালান চাপুন।",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ"
   },
   "id": {
     "title": "Jam Fokus",
@@ -1194,7 +1227,8 @@ const clockLabels = {
     "minUnit": "Menit",
     "secUnit": "Detik",
     "onlyNow": "Hanya tahap ini. Pengaturan tetap sama.",
-    "adjustGuide": "Jeda dan ketuk angka untuk mengubah sisa waktu. Simpan lalu tekan Lanjut."
+    "adjustGuide": "Jeda dan ketuk angka untuk mengubah sisa waktu. Simpan lalu tekan Lanjut.",
+    "feedback": "Laporkan masalah / saran / ide aplikasi"
   },
   "vi": {
     "title": "Đồng hồ tập trung",
@@ -1228,7 +1262,8 @@ const clockLabels = {
     "minUnit": "Phút",
     "secUnit": "Giây",
     "onlyNow": "Chỉ đổi giai đoạn này. Giữ nguyên cài đặt.",
-    "adjustGuide": "Tạm dừng rồi chạm vào số để chỉnh thời gian còn lại. Lưu rồi chọn Tiếp tục."
+    "adjustGuide": "Tạm dừng rồi chạm vào số để chỉnh thời gian còn lại. Lưu rồi chọn Tiếp tục.",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng"
   },
   "th": {
     "title": "นาฬิกาสมาธิ",
@@ -1262,7 +1297,8 @@ const clockLabels = {
     "minUnit": "นาที",
     "secUnit": "วินาที",
     "onlyNow": "เปลี่ยนเฉพาะช่วงนี้ การตั้งค่ายังคงเดิม",
-    "adjustGuide": "หยุดชั่วคราวแล้วแตะตัวเลขเพื่อปรับเวลาที่เหลือ บันทึกแล้วแตะทำต่อ"
+    "adjustGuide": "หยุดชั่วคราวแล้วแตะตัวเลขเพื่อปรับเวลาที่เหลือ บันทึกแล้วแตะทำต่อ",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่"
   }
 };
 for(const [lang,labels] of Object.entries(clockLabels))Object.assign(messages[lang],labels);
@@ -1271,92 +1307,110 @@ const recoveryLabels = {
   "en": {
     "errorNotice": "Something went wrong. You can reload or reset settings.",
     "reloadApp": "Reload",
-    "resetApp": "Reset settings"
+    "resetApp": "Reset settings",
+    "feedback": "Report issue / suggestion / wish"
   },
   "zh-TW": {
     "errorNotice": "發生未預期的錯誤，您可以重新載入或重設設定。",
     "reloadApp": "重新載入",
-    "resetApp": "重設設定"
+    "resetApp": "重設設定",
+    "feedback": "回報問題／建議／敲碗"
   },
   "zh-CN": {
     "errorNotice": "发生未预期的错误，您可以重新加载或重置设置。",
     "reloadApp": "重新加载",
-    "resetApp": "重置设置"
+    "resetApp": "重置设置",
+    "feedback": "反馈问题／建议／许愿"
   },
   "ja": {
     "errorNotice": "問題が発生しました。再読み込みするか設定をリセットできます。",
     "reloadApp": "再読み込み",
-    "resetApp": "設定をリセット"
+    "resetApp": "設定をリセット",
+    "feedback": "不具合報告・ご提案・リクエスト"
   },
   "ko": {
     "errorNotice": "문제가 발생했습니다. 새로고침하거나 설정을 초기화할 수 있습니다.",
     "reloadApp": "새로고침",
-    "resetApp": "설정 초기화"
+    "resetApp": "설정 초기화",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청"
   },
   "es": {
     "errorNotice": "Algo salió mal. Puedes recargar o restablecer los ajustes.",
     "reloadApp": "Recargar",
-    "resetApp": "Restablecer ajustes"
+    "resetApp": "Restablecer ajustes",
+    "feedback": "Reportar problema / sugerencia / idea"
   },
   "pt": {
     "errorNotice": "Algo deu errado. Você pode recarregar ou redefinir as configurações.",
     "reloadApp": "Recarregar",
-    "resetApp": "Redefinir configurações"
+    "resetApp": "Redefinir configurações",
+    "feedback": "Relatar problema / sugestão / ideia"
   },
   "fr": {
     "errorNotice": "Une erreur est survenue. Vous pouvez recharger ou réinitialiser les réglages.",
     "reloadApp": "Recharger",
-    "resetApp": "Réinitialiser"
+    "resetApp": "Réinitialiser",
+    "feedback": "Signaler un bug / suggestion / idée"
   },
   "de": {
     "errorNotice": "Etwas ist schiefgelaufen. Du kannst neu laden oder die Einstellungen zurücksetzen.",
     "reloadApp": "Neu laden",
-    "resetApp": "Zurücksetzen"
+    "resetApp": "Zurücksetzen",
+    "feedback": "Problem melden / Vorschlag / Wunsch"
   },
   "it": {
     "errorNotice": "Qualcosa è andato storto. Puoi ricaricare o ripristinare le impostazioni.",
     "reloadApp": "Ricarica",
-    "resetApp": "Ripristina"
+    "resetApp": "Ripristina",
+    "feedback": "Segnala problema / suggerimento / idea"
   },
   "ru": {
     "errorNotice": "Произошла ошибка. Можно перезагрузить страницу или сбросить настройки.",
     "reloadApp": "Перезагрузить",
-    "resetApp": "Сбросить настройки"
+    "resetApp": "Сбросить настройки",
+    "feedback": "Сообщить о проблеме / идея / пожелание"
   },
   "tr": {
     "errorNotice": "Bir sorun oluştu. Sayfayı yeniden yükleyebilir veya ayarları sıfırlayabilirsiniz.",
     "reloadApp": "Yeniden yükle",
-    "resetApp": "Ayarları sıfırla"
+    "resetApp": "Ayarları sıfırla",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği"
   },
   "ar": {
     "errorNotice": "حدث خطأ غير متوقع. يمكنك إعادة التحميل أو إعادة ضبط الإعدادات.",
     "reloadApp": "إعادة التحميل",
-    "resetApp": "إعادة الضبط"
+    "resetApp": "إعادة الضبط",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية"
   },
   "hi": {
     "errorNotice": "कुछ गलत हो गया। आप पृष्ठ फिर से लोड कर सकते हैं या सेटिंग्स रीसेट कर सकते हैं।",
     "reloadApp": "फिर से लोड करें",
-    "resetApp": "सेटिंग्स रीसेट करें"
+    "resetApp": "सेटिंग्स रीसेट करें",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध"
   },
   "bn": {
     "errorNotice": "কোনো সমস্যা হয়েছে। আপনি রিলোড করতে বা সেটিংস রিসেট করতে পারেন।",
     "reloadApp": "রিলোড করুন",
-    "resetApp": "সেটিংস রিসেট"
+    "resetApp": "সেটিংস রিসেট",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ"
   },
   "id": {
     "errorNotice": "Terjadi kesalahan. Anda dapat memuat ulang atau mengatur ulang setelan.",
     "reloadApp": "Muat ulang",
-    "resetApp": "Atur ulang"
+    "resetApp": "Atur ulang",
+    "feedback": "Laporkan masalah / saran / ide aplikasi"
   },
   "vi": {
     "errorNotice": "Đã xảy ra lỗi. Bạn có thể tải lại hoặc đặt lại cài đặt.",
     "reloadApp": "Tải lại",
-    "resetApp": "Đặt lại cài đặt"
+    "resetApp": "Đặt lại cài đặt",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng"
   },
   "th": {
     "errorNotice": "เกิดข้อผิดพลาด คุณสามารถโหลดใหม่หรือรีเซ็ตการตั้งค่าได้",
     "reloadApp": "โหลดใหม่",
-    "resetApp": "รีเซ็ตการตั้งค่า"
+    "resetApp": "รีเซ็ตการตั้งค่า",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่"
   }
 };
 for(const [lang,labels] of Object.entries(recoveryLabels))Object.assign(messages[lang],labels);

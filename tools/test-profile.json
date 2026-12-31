@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "status": "confirmed",
   "device": "general",
-  "checkedVersion": "v005",
+  "checkedVersion": "v006",
   "sources": [
     {
       "id": "keep-focus-clock",
